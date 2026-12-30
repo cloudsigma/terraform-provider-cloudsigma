@@ -89,6 +89,9 @@ func TestOfflineSnapshotPrivacy(t *testing.T) {
 				}
 			}
 			want := 1
+			if op == "update" {
+				want = 2
+			}
 			if op == "create" {
 				want = 4
 			}

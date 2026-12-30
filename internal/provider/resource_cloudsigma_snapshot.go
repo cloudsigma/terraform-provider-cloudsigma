@@ -18,11 +18,22 @@ import (
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
+var snapshotTagUUIDPattern = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
+
 var (
 	_ resource.Resource                = (*snapshotResource)(nil)
 	_ resource.ResourceWithConfigure   = (*snapshotResource)(nil)
 	_ resource.ResourceWithImportState = (*snapshotResource)(nil)
 )
+
+func snapshotTagUUIDsValid(tags []cloudsigmaapi.Tag) bool {
+	for _, tag := range tags {
+		if !snapshotTagUUIDPattern.MatchString(tag.UUID) {
+			return false
+		}
+	}
+	return true
+}
 
 // snapshotResource is the snapshot resource implementation.
 type snapshotResource struct {
@@ -268,12 +279,23 @@ func (r *snapshotResource) Update(ctx context.Context, request resource.UpdateRe
 		return
 	}
 
-	// Tags are not part of this resource's schema, so the request omits them
-	// rather than sending an empty list for tags managed elsewhere.
+	// The API clears tags when omitted. Preserve the current server-managed
+	// UUIDs, validated against a fresh snapshot read before the rename.
+	current, err := r.native.Snapshot(ctx, data.ID.ValueString())
+	if err != nil {
+		response.Diagnostics.AddError("Unable to get snapshot before update", err.Error())
+		return
+	}
+	if current.Drive == nil || !snapshotTagUUIDsValid(current.Tags) {
+		response.Diagnostics.AddError("Unable to update snapshot", "Snapshot response has a missing drive or invalid tag identity.")
+		return
+	}
+	tags := append([]cloudsigmaapi.Tag(nil), current.Tags...)
 	tflog.Trace(ctx, "Updating snapshot")
 	snap, err := r.native.UpdateSnapshot(ctx, data.ID.ValueString(), cloudsigmaapi.SnapshotUpdateRequest{
 		Drive: cloudsigmaapi.SnapshotDriveRef{UUID: data.Drive.ValueString()},
 		Name:  data.Name.ValueString(),
+		Tags:  &tags,
 	})
 	if err != nil {
 		response.Diagnostics.AddError("Unable to update snapshot", err.Error())

@@ -315,6 +315,8 @@ func (r *serverResource) Create(ctx context.Context, request resource.CreateRequ
 	if drives := plan.driveAttachments(); len(drives) > 0 {
 		update := plan.requiredFields()
 		update.Drives = &drives
+		tags := references(plan.Tags)
+		update.Tags = &tags
 		if _, err := r.native.UpdateServer(ctx, created.UUID, update); err != nil {
 			response.Diagnostics.AddError("Unable to attach drives to server", err.Error())
 			return
@@ -545,6 +547,10 @@ func (m serverResourceModel) changes(state serverResourceModel, server *cloudsig
 		return !planned.IsNull() && !planned.IsUnknown() && !planned.Equal(now)
 	}
 	update = m.requiredFields()
+	// Omitted tags are cleared by the API; preserve the freshly read UUIDs
+	// unless the Terraform plan explicitly changes the managed tag set.
+	currentTags := references(current.Tags)
+	update.Tags = &currentTags
 
 	// The API ignores all of these while the server is running.
 	needsStop = differs(m.CPU, current.CPU) || differs(m.Memory, current.Memory) || differs(m.SMP, current.SMP) || differs(m.VNCPassword, current.VNCPassword)

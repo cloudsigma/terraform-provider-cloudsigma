@@ -44,6 +44,7 @@ type SnapshotCreateRequest struct {
 type SnapshotUpdateRequest struct {
 	Drive SnapshotDriveRef `json:"drive"`
 	Name  string           `json:"name,omitempty"`
+	Tags  *[]Tag           `json:"tags,omitempty"`
 }
 
 type snapshotResponse Snapshot

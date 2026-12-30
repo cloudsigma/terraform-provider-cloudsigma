@@ -15,8 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// A rename sends only the documented drive and name fields. Tags are not in the
-// resource schema, so an empty list must never be sent on the user's behalf.
+// A rename first reads current tags, then carries their UUIDs through the PUT.
 func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 	const updated = `{"uuid":"prior","drive":{"uuid":"drive"},"name":"updated","status":"available","resource_uri":"uri","timestamp":"time","tags":[{"uuid":"tag"}]}`
 	for _, mode := range []authMode{authBasic, authToken} {
@@ -44,8 +43,14 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 				}
 				native := n28Client(t, fixtureRT(func(req *http.Request) (*http.Response, error) {
 					calls++
-					if req.Method != http.MethodPut || req.URL.Path != "/api/2.0/snapshots/prior/" {
+					if req.URL.Path != "/api/2.0/snapshots/prior/" {
 						t.Fatalf("request=%s %s", req.Method, req.URL)
+					}
+					if req.Method == http.MethodGet {
+						return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"uuid":"prior","drive":{"uuid":"drive"},"tags":[{"uuid":"tag"}]}`)), Request: req}, nil
+					}
+					if req.Method != http.MethodPut {
+						t.Fatalf("request=%s", req.Method)
 					}
 					if token != "" && req.Header.Get("Authorization") != "Bearer "+token {
 						t.Fatal("missing bearer authorization")
@@ -75,8 +80,8 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 				}
 				out := resource.UpdateResponse{State: state}
 				r.Update(ctx, resource.UpdateRequest{Plan: plan, State: state}, &out)
-				want := map[string]any{"drive": map[string]any{"uuid": "drive"}, "name": "updated"}
-				if calls != 1 || !reflect.DeepEqual(sent, want) {
+				want := map[string]any{"drive": map[string]any{"uuid": "drive"}, "name": "updated", "tags": []any{map[string]any{"uuid": "tag"}}}
+				if calls != 2 || !reflect.DeepEqual(sent, want) {
 					t.Fatalf("calls=%d payload=%#v", calls, sent)
 				}
 				if out.Diagnostics.HasError() == tc.ok {

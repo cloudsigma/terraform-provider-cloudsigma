@@ -230,16 +230,16 @@ func TestOfflineDriveResourceUpdate(t *testing.T) {
 		changes []string
 		fails   bool
 		size    int64
-		tags    any // expected in the request; nil means not sent
+		tags    any // expected in the request; nil means no PUT
 	}{
 		{name: "nothing changed", size: driveGiB},
-		{name: "rename leaves servers alone", plan: func(m *driveResourceModel) { m.Name = types.StringValue("new") }, changes: []string{put}, size: driveGiB},
+		{name: "rename preserves unmanaged tags", plan: func(m *driveResourceModel) { m.Name = types.StringValue("new") }, changes: []string{put}, size: driveGiB, tags: []any{map[string]any{"uuid": "tag"}}},
 		{name: "clear tags", plan: func(m *driveResourceModel) { m.Tags = driveTags() }, changes: []string{put}, size: driveGiB, tags: []any{}},
 		{name: "replace tags", plan: func(m *driveResourceModel) { m.Tags = driveTags("other") }, changes: []string{put}, size: driveGiB, tags: []any{map[string]any{"uuid": "other"}}},
-		{name: "resize restarts only the running server", plan: grow, changes: []string{stop, put, start}, size: 2 * driveGiB},
-		{name: "failed resize starts it again", plan: grow, api: func(a *driveAPI, _ context.CancelFunc) { a.putCode = http.StatusConflict }, changes: []string{stop, put, start}, fails: true, size: driveGiB},
-		{name: "cancelled resize starts it again", plan: grow, api: func(a *driveAPI, cancel context.CancelFunc) { a.onPut = cancel }, changes: []string{stop, put, start}, fails: true, size: driveGiB},
-		{name: "ignored resize is an error", plan: grow, api: func(a *driveAPI, _ context.CancelFunc) { a.ignoreSize = true }, changes: []string{stop, put, start}, fails: true, size: driveGiB},
+		{name: "resize restarts only the running server", plan: grow, changes: []string{stop, put, start}, size: 2 * driveGiB, tags: []any{map[string]any{"uuid": "tag"}}},
+		{name: "failed resize starts it again", plan: grow, api: func(a *driveAPI, _ context.CancelFunc) { a.putCode = http.StatusConflict }, changes: []string{stop, put, start}, fails: true, size: driveGiB, tags: []any{map[string]any{"uuid": "tag"}}},
+		{name: "cancelled resize starts it again", plan: grow, api: func(a *driveAPI, cancel context.CancelFunc) { a.onPut = cancel }, changes: []string{stop, put, start}, fails: true, size: driveGiB, tags: []any{map[string]any{"uuid": "tag"}}},
+		{name: "ignored resize is an error", plan: grow, api: func(a *driveAPI, _ context.CancelFunc) { a.ignoreSize = true }, changes: []string{stop, put, start}, fails: true, size: driveGiB, tags: []any{map[string]any{"uuid": "tag"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())

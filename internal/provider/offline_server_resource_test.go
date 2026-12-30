@@ -283,9 +283,9 @@ func TestOfflineServerResourceUpdate(t *testing.T) {
 		after   string // power state afterwards; running by default
 	}{
 		{name: "nothing changed"},
-		{name: "rename", plan: func(m *serverResourceModel) { m.Name = types.StringValue("new") }, changes: []string{serverPut}},
+		{name: "rename preserves unmanaged tags", plan: func(m *serverResourceModel) { m.Name = types.StringValue("new") }, changes: []string{serverPut}, sent: map[string]any{"tags": uuids("tag")}},
 		{name: "metadata keeps the managed key", plan: func(m *serverResourceModel) { m.Meta = serverMeta("db") }, changes: []string{serverPut},
-			sent: map[string]any{"meta": map[string]any{"role": "db", "ssh_public_key": "key text"}}},
+			sent: map[string]any{"meta": map[string]any{"role": "db", "ssh_public_key": "key text"}, "tags": uuids("tag")}},
 		{name: "clear tags", plan: func(m *serverResourceModel) { m.Tags = driveTags() }, changes: []string{serverPut}, sent: map[string]any{"tags": []any{}}},
 		{name: "cpu", plan: cpu, changes: restart},
 		{name: "ssh keys", plan: func(m *serverResourceModel) { m.SSHKeys = driveTags("other") }, changes: restart, sent: map[string]any{"pubkeys": uuids("other")}},
@@ -345,8 +345,18 @@ func TestOfflineServerResourceUpdate(t *testing.T) {
 				t.Fatal("power state", api.server["status"])
 			}
 			if api.put != nil {
+				wantSent := tc.sent
+				if wantSent == nil {
+					wantSent = map[string]any{}
+				}
+				if _, changed := wantSent["tags"]; !changed {
+					wantSent = map[string]any{"tags": uuids("tag")}
+					for k, v := range tc.sent {
+						wantSent[k] = v
+					}
+				}
 				for _, key := range []string{"tags", "meta", "nics", "pubkeys", "epcs", "drives"} {
-					if !reflect.DeepEqual(api.put[key], tc.sent[key]) {
+					if !reflect.DeepEqual(api.put[key], wantSent[key]) {
 						t.Fatalf("%s sent %#v", key, api.put[key])
 					}
 				}

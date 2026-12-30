@@ -410,7 +410,7 @@ func (r *driveResource) ImportState(ctx context.Context, request resource.Import
 }
 
 // existingDriveDefinition carries over the writable fields this resource does not
-// manage. Tags stay nil, which leaves them out of the request.
+// manage. The API clears tags when they are omitted, so preserve their UUIDs.
 func existingDriveDefinition(drive *cloudsigmaapi.Drive) cloudsigmaapi.DriveUpdateRequest {
 	return cloudsigmaapi.DriveUpdateRequest{
 		AllowMultimount: &drive.AllowMultimount,
@@ -419,6 +419,7 @@ func existingDriveDefinition(drive *cloudsigmaapi.Drive) cloudsigmaapi.DriveUpda
 		Name:            drive.Name,
 		Size:            drive.Size,
 		StorageType:     drive.StorageType,
+		Tags:            append([]cloudsigmaapi.Tag(nil), drive.Tags...),
 	}
 }
 
