@@ -2,15 +2,11 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestSnapshots(t *testing.T) {
@@ -31,24 +27,14 @@ func TestSnapshots(t *testing.T) {
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 			}
 			c := reviewNativeNew(rt)
-			old := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
 			got, e := c.Snapshot(context.Background(), "fixture")
-			want, _, oe := old.Snapshots.Get(context.Background(), "fixture")
-			if (e == nil) != (oe == nil) || calls != 2 {
-				t.Fatal(e, oe, calls)
+			if calls != 1 {
+				t.Fatal(calls)
 			}
-			if e == nil {
-				a, _ := json.Marshal(got)
-				b, _ := json.Marshal(want)
-				var av, bv map[string]interface{}
-				_ = json.Unmarshal(a, &av)
-				_ = json.Unmarshal(b, &bv)
-				delete(av, "tags")
-				delete(bv, "tags")
-				if !reflect.DeepEqual(av, bv) || !reflect.DeepEqual(got.Tags, want.Tags) && len(got.Tags) != len(want.Tags) {
-					t.Fatalf("%s != %s", a, b)
-				}
+			if e == nil && len(got.Tags) != 0 {
+				t.Fatal(got.Tags)
 			}
+			expectProjection(t, body, got, e, "tags")
 		})
 	}
 }

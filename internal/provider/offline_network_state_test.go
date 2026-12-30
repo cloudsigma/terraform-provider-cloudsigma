@@ -2,17 +2,15 @@ package provider
 
 import (
 	"context"
-	"io"
-	"net/http"
 	"strings"
 	"testing"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 // TestOfflineNetworkProjectedState qualifies only the existing projected schema.
@@ -79,19 +77,8 @@ func TestOfflineNetworkProjectedState(t *testing.T) {
 					}
 					native = libraryFixture(t, 200, nativeBody, &calls, "/api/2.0/"+tc.route, "", true)
 				}
-				client := cs.NewClient(cs.NewTokenCredentialsProvider("synthetic"), cs.WithLocation("next"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(q *http.Request) (*http.Response, error) {
-					calls++
-					if q.Method != "GET" || q.URL.RequestURI() != "/api/2.0/"+tc.route {
-						t.Fatalf("request %s %s", q.Method, q.URL.RequestURI())
-					}
-					body := `{"objects":[` + tc.fixture + `]}`
-					if mode == "wire-type-error" {
-						body = `{"objects":[{"uuid":{}}]}`
-					}
-					return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: q}, nil
-				})}))
 				var cr datasource.ConfigureResponse
-				d.(datasource.DataSourceWithConfigure).Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Legacy: client, Native: native, Auth: authToken}}, &cr)
+				d.(datasource.DataSourceWithConfigure).Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Native: native, Auth: authToken}}, &cr)
 				if len(cr.Diagnostics) != 0 {
 					t.Fatal(cr.Diagnostics)
 				}

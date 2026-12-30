@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestKeypairDelete(t *testing.T) {
@@ -43,10 +41,8 @@ func TestKeypairDelete(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			old := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}))
-			_, oe := old.Keypairs.Delete(context.Background(), "fixture")
-			if (oe == nil) != (code >= 200 && code < 300) || calls != 2 {
-				t.Fatal(oe, calls)
+			if calls != 1 {
+				t.Fatal(calls)
 			}
 			for _, b := range bodies {
 				if !b.closed {

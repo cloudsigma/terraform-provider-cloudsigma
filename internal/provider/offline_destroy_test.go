@@ -9,26 +9,25 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 // Error bodies and resource IDs are intentionally excluded from diagnostics.
-func requireDestroyed(r *cs.Response, err error) error {
-	if err != nil && r != nil && r.StatusCode == http.StatusNotFound {
+func requireDestroyed(err error) error {
+	if isNotFound(err) {
 		return nil
 	}
 	return fmt.Errorf("resource absence not confirmed by HTTP 404")
 }
 func TestOfflineDestroyStatus(t *testing.T) {
 	for _, code := range []int{200, 403, 404, 500} {
-		r := &cs.Response{Response: &http.Response{StatusCode: code}}
-		err := requireDestroyed(r, fmt.Errorf("PRIVATE-CANARY"))
+		err := requireDestroyed(&cloudsigmaapi.Error{Category: "http_status", Status: code})
 		if (err == nil) != (code == 404) {
 			t.Fatal(code)
 		}
 	}
-	if requireDestroyed(nil, fmt.Errorf("transport")) == nil {
-		t.Fatal("transport accepted")
+	if requireDestroyed(fmt.Errorf("transport")) == nil || requireDestroyed(nil) == nil {
+		t.Fatal("unconfirmed absence accepted")
 	}
 }
 

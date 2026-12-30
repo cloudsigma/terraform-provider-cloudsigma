@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestSnapshotCallerContext(t *testing.T) {
@@ -28,15 +26,13 @@ func TestSnapshotCallerContext(t *testing.T) {
 			}
 			c := reviewNativeNew(rt)
 			// Exercise actual http.Client timeout removal, not only a custom Do mock.
-			h := &http.Client{Transport: subscriptionOracleRT(rt), Timeout: time.Nanosecond}
+			h := &http.Client{Transport: roundTripFunc(rt), Timeout: time.Nanosecond}
 			c.transport = h
 			got, e := c.SnapshotWithCallerContext(context.Background(), "selected")
-			sdk := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("synthetic"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
-			old, _, oe := sdk.Snapshots.Get(context.Background(), "selected")
-			if (e == nil) != (oe == nil) || calls != 2 || h.Timeout != time.Nanosecond {
-				t.Fatal(e, oe, calls, h.Timeout)
+			if (e == nil) != (code == 200) || calls != 1 || h.Timeout != time.Nanosecond {
+				t.Fatal(e, calls, h.Timeout)
 			}
-			if e == nil && (got.UUID != old.UUID || got.Status != old.Status) {
+			if e == nil && (got.UUID != "selected" || got.Status != "running") {
 				t.Fatal("projection")
 			}
 		})

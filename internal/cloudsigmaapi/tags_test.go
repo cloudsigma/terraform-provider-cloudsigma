@@ -2,22 +2,17 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestTags(t *testing.T) {
 	for _, body := range []string{`{"objects":[{"uuid":"tag-id","name":"blue","meta":{"n":9007199254740993},"owner":{"uuid":"o"},"resources":[{"uuid":"a","res_type":"server","owner":{"uuid":"nested"}},{"uuid":"b"}],"unknown":{}}],"meta":{"limit":20,"total_count":99,"next":"ignored"}}`, `null`, `{}`, `{"objects":null}`, `{"objects":[]}`, `{"objects":[null,{}]}`, `{"objects":[{"owner":null,"resources":null,"meta":null,"name":null}]}`, `{"objects":{}}`, `{"objects":[{"resources":{}}]}`, `{"objects":[{"owner":[]}]}`, `{"meta":{"limit":"bad"}}`} {
 		t.Run(body, func(t *testing.T) {
 			calls := 0
-			oldCalls := 0
 			rt := func(r *http.Request) (*http.Response, error) {
 				if r.URL.Path != "/api/2.0/tags/" || r.URL.RawQuery != "" || r.Method != "GET" {
 					t.Fatal(r.URL)
@@ -37,22 +32,14 @@ func TestTags(t *testing.T) {
 				}
 				return rt(r)
 			})
-			old := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(func(r *http.Request) (*http.Response, error) { oldCalls++; return rt(r) })}))
 			got, e := c.Tags(context.Background())
-			want, _, oe := old.Tags.List(context.Background())
-			if (e == nil) != (oe == nil) || calls != 1 || oldCalls != 1 {
-				t.Fatal(e, oe, calls, oldCalls)
+			if calls != 1 {
+				t.Fatal(calls)
 			}
-			if e == nil {
-				a, _ := json.Marshal(got)
-				b, _ := json.Marshal(want)
-				if !reflect.DeepEqual(a, b) {
-					t.Fatalf("%s != %s", a, b)
-				}
-				if strings.Contains(body, `"nested"`) && (got[0].Resources[0].Owner.UUID != "nested" || got[0].Resources[1].UUID != "b") {
-					t.Fatal(got)
-				}
+			if e == nil && strings.Contains(body, `"nested"`) && (got[0].Resources[0].Owner.UUID != "nested" || got[0].Resources[1].UUID != "b") {
+				t.Fatal(got)
 			}
+			expectProjection(t, body, got, e)
 		})
 	}
 }

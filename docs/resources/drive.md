@@ -78,18 +78,18 @@ resource "cloudsigma_drive" "foobar" {
 
 - `media` (String) Media representation type. It can be `cdrom` or `disk`.
 - `name` (String) Human readable name of the drive.
-- `size` (Number) Size of the drive in bytes.
+- `size` (Number) Size of the drive in bytes. It can only be increased. Running servers that use the drive are stopped during a resize and then started again.
 
 ### Optional
 
 - `clone_drive_id` (String) The UUID of the drive that will be cloned.
 - `storage_type` (String) Drive storage type, cannot be changed after drive creation.
-- `tags` (Set of String) A list of the tags UUIDs to be applied to the drive.
+- `tags` (Set of String) A list of the tags UUIDs to be applied to the drive. Set it to `[]` to remove every tag.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) The ID of the drive.
 - `mounted_on` (List of Object) Servers on which this drive is mounted on. (see [below for nested schema](#nestedatt--mounted_on))
 - `resource_uri` (String) The unique resource identifier of the drive.
 - `status` (String) The drive status.
@@ -100,8 +100,8 @@ resource "cloudsigma_drive" "foobar" {
 
 Optional:
 
-- `create` (String)
-- `update` (String)
+- `create` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+- `update` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
 
 
 <a id="nestedatt--mounted_on"></a>

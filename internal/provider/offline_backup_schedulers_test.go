@@ -2,21 +2,19 @@ package provider
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"io"
-	"net"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestOfflineBackupSchedulersDataSource(t *testing.T) {
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	serveInMemory(t, func(w http.ResponseWriter, req *http.Request) {
 		if req.Method != http.MethodGet || req.URL.RequestURI() != "/api/2.0/backupschedulers/?limit=0" {
 			t.Fatalf("route=%s %s", req.Method, req.URL.RequestURI())
 		}
@@ -24,13 +22,7 @@ func TestOfflineBackupSchedulersDataSource(t *testing.T) {
 			t.Fatalf("authorization=%q", req.Header.Get("Authorization"))
 		}
 		_, _ = io.WriteString(w, `{"meta":{"offset":0,"total_count":1},"objects":[{"uuid":"scheduler-1","name":"daily","type":"snapshot","is_enabled":true}]}`)
-	}))
-	defer server.Close()
-	old := http.DefaultTransport
-	http.DefaultTransport = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-		return (&net.Dialer{}).DialContext(ctx, "tcp", server.Listener.Addr().String())
-	}}
-	defer func() { http.DefaultTransport = old }()
+	})
 	native, err := cloudsigmaapi.New("zrh", "fixture", "fixture", "fixture-agent")
 	if err != nil {
 		t.Fatal(err)

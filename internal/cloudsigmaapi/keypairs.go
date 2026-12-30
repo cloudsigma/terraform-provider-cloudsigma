@@ -30,6 +30,25 @@ func (c *Client) Keypair(ctx context.Context, uuid string) (*Keypair, error) {
 	return v.(*Keypair), nil
 }
 
+// Keypairs lists every SSH key in the account.
+func (c *Client) Keypairs(ctx context.Context) ([]Keypair, error) {
+	v, err := c.getLibraryDrives(ctx, keypairsEndpoint, "keypairs/?limit=0")
+	if err != nil {
+		return nil, err
+	}
+	return v.([]Keypair), nil
+}
+
+func decodeKeypairs(b []byte) ([]Keypair, error) {
+	var root struct {
+		Objects []Keypair `json:"objects"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&root); err != nil {
+		return nil, err
+	}
+	return root.Objects, nil
+}
+
 func decodeKeypair(b []byte) (*Keypair, error) {
 	var v Keypair
 	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&v); err != nil {

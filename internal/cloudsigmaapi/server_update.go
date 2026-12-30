@@ -11,16 +11,52 @@ import (
 
 // ServerUpdateRequest is the bounded provider-owned writable core for a server
 // definition. Response-only fields (UUID, owner, resource URI, status, jobs,
-// runtime and attached resources) are intentionally absent. Drive and NIC
-// attachment projections remain on their existing SDK boundary until their
-// clear/reference semantics are separately qualified.
+// runtime) are intentionally absent. A nil field is left out of the request; a
+// pointer to an empty list or map is sent and clears the value.
 type ServerUpdateRequest struct {
+	Drives            *[]ServerDriveUpdate `json:"drives,omitempty"`
+	EnclavePageCaches *[]EnclavePageCache  `json:"epcs,omitempty"`
+	NICs              *[]ServerNICUpdate   `json:"nics,omitempty"`
+	PublicKeys        *[]UUIDRef           `json:"pubkeys,omitempty"`
+	Tags              *[]UUIDRef           `json:"tags,omitempty"`
+
 	CPU         *int                    `json:"cpu,omitempty"`
 	Memory      *int                    `json:"mem,omitempty"`
 	Meta        *map[string]interface{} `json:"meta,omitempty"`
 	Name        *string                 `json:"name,omitempty"`
 	SMP         *int                    `json:"smp,omitempty"`
 	VNCPassword *string                 `json:"vnc_password,omitempty"`
+}
+
+// UUIDRef refers to an existing object in a write request.
+type UUIDRef struct {
+	UUID string `json:"uuid"`
+}
+
+// ServerDriveUpdate is the writable part of a drive attachment.
+type ServerDriveUpdate struct {
+	BootOrder  int     `json:"boot_order,omitempty"`
+	DevChannel string  `json:"dev_channel,omitempty"`
+	Device     string  `json:"device,omitempty"`
+	Drive      UUIDRef `json:"drive"`
+}
+
+// ServerNICUpdate is the writable part of a network interface card. Without its
+// MAC address, an existing card would be replaced by a new one.
+type ServerNICUpdate struct {
+	BootOrder      int             `json:"boot_order,omitempty"`
+	FirewallPolicy *UUIDRef        `json:"firewall_policy,omitempty"`
+	IPv4           *ServerIPUpdate `json:"ip_v4_conf,omitempty"`
+	IPv6           *ServerIPUpdate `json:"ip_v6_conf,omitempty"`
+	MACAddress     string          `json:"mac,omitempty"`
+	Model          string          `json:"model,omitempty"`
+	VLAN           *UUIDRef        `json:"vlan,omitempty"`
+}
+
+// ServerIPUpdate is the writable part of an IP configuration.
+type ServerIPUpdate struct {
+	Type string   `json:"conf,omitempty"`
+	IP   *UUIDRef `json:"ip,omitempty"`
 }
 
 // UpdateServer performs one bounded synchronous PUT. It admits only HTTP 200,

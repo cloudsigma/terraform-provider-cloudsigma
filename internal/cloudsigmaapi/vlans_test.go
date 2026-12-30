@@ -2,15 +2,11 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestVLANs(t *testing.T) {
@@ -25,7 +21,6 @@ func TestVLANs(t *testing.T) {
 					body = `{"objects":[` + object + `],"meta":{"limit":0,"total_count":9,"next":"ignored"}}`
 				}
 				calls := 0
-				oracleCalls := 0
 				c := reviewNativeNew(func(r *http.Request) (*http.Response, error) {
 					calls++
 					want := "/api/2.0/vlans/vlan-id/"
@@ -39,30 +34,15 @@ func TestVLANs(t *testing.T) {
 					}
 					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 				})
-				oracle := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(func(r *http.Request) (*http.Response, error) {
-					oracleCalls++
-					want := "/api/2.0/vlans/vlan-id/"
-					query := ""
-					if !single {
-						want = "/api/2.0/vlans/detail/"
-						query = ""
-					}
-					if r.URL.Path != want || r.URL.RawQuery != query {
-						t.Fatal(r.URL)
-					}
-					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
-				})}))
-				var got, old any
-				var e, oe error
+				var got any
+				var e error
 				if single {
 					got, e = c.VLAN(context.Background(), "vlan-id")
-					old, _, oe = oracle.VLANs.Get(context.Background(), "vlan-id")
 				} else {
 					got, e = c.VLANs(context.Background())
-					old, _, oe = oracle.VLANs.List(context.Background())
 				}
-				if (e == nil) != (oe == nil) || calls != 1 || oracleCalls != 1 {
-					t.Fatalf("native %v oracle %v", e, oe)
+				if calls != 1 {
+					t.Fatal(calls)
 				}
 				if e == nil && strings.Contains(object, `"id":9007199254740993`) {
 					var v VLAN
@@ -75,13 +55,7 @@ func TestVLANs(t *testing.T) {
 						t.Fatal(v)
 					}
 				}
-				if e == nil {
-					a, _ := json.Marshal(got)
-					b, _ := json.Marshal(old)
-					if !reflect.DeepEqual(a, b) {
-						t.Fatalf("%s != %s", a, b)
-					}
-				}
+				expectProjection(t, body, got, e)
 			})
 		}
 	}

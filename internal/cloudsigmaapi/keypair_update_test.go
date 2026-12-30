@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestKeypairUpdate(t *testing.T) {
@@ -46,10 +44,8 @@ func TestKeypairUpdate(t *testing.T) {
 			if e == nil && (v.UUID != "returned" || v.PrivateKey != "SYNTHETIC-PRIVATE") {
 				t.Fatal("projection")
 			}
-			old := cs.NewClient(cs.NewTokenCredentialsProvider("fixture"), cs.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}))
-			_, _, oe := old.Keypairs.Update(context.Background(), "fixture", &cs.KeypairUpdateRequest{Keypair: &cs.Keypair{Name: input.Name, UUID: input.UUID, PrivateKey: input.PrivateKey, PublicKey: input.PublicKey}})
-			if (oe == nil) != (code >= 200 && code < 300) || calls != 2 || !reflect.DeepEqual(wires[0], wires[1]) {
-				t.Fatal(code, oe, wires)
+			if calls != 1 {
+				t.Fatal(code, calls, wires)
 			}
 			expected := map[string]string{}
 			for k, v := range map[string]string{"name": input.Name, "uuid": input.UUID, "private_key": input.PrivateKey, "public_key": input.PublicKey} {

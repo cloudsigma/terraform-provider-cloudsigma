@@ -2,22 +2,20 @@ package provider
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"io"
-	"net"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestOfflineUsageDataSources(t *testing.T) {
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	serveInMemory(t, func(w http.ResponseWriter, req *http.Request) {
 		if req.Header.Get("Authorization") != "Bearer fixture-token" {
 			t.Fatalf("authorization=%q", req.Header.Get("Authorization"))
 		}
@@ -44,16 +42,7 @@ func TestOfflineUsageDataSources(t *testing.T) {
 		default:
 			http.NotFound(w, req)
 		}
-	}))
-	defer server.Close()
-	old := http.DefaultTransport
-	http.DefaultTransport = &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // synthetic test server only
-		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "tcp", server.Listener.Addr().String())
-		},
-	}
-	defer func() { http.DefaultTransport = old }()
+	})
 	native, err := cloudsigmaapi.NewToken("zrh", "fixture-token", "fixture-agent")
 	if err != nil {
 		t.Fatal(err)

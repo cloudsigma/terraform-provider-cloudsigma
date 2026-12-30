@@ -1,0 +1,1096 @@
+{
+  "TestDrives": {
+    "[]": "error",
+    "null": {},
+    "{\"licenses\":[null,{\"license\":null}]}": {
+      "licenses": [
+        {},
+        {}
+      ]
+    },
+    "{\"licenses\":[{\"license\":{\"free\":1,\"free\":null}}]}": {
+      "licenses": [
+        {
+          "license": {
+            "free": "1",
+            "user_metric": ""
+          }
+        }
+      ]
+    },
+    "{\"licenses\":[{\"license\":{\"free\":true,\"free\":\"ok\"}}]}": "error",
+    "{\"name\":\"first\",\"name\":null}": {
+      "name": "first"
+    },
+    "{\"objects\":[[]],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[null],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"objects\":[{\"licenses\":[null,{\"license\":null}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "licenses": [
+          {},
+          {}
+        ]
+      }
+    ],
+    "{\"objects\":[{\"licenses\":[{\"license\":{\"free\":1,\"free\":null}}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "licenses": [
+          {
+            "license": {
+              "free": "1",
+              "user_metric": ""
+            }
+          }
+        ]
+      }
+    ],
+    "{\"objects\":[{\"licenses\":[{\"license\":{\"free\":true,\"free\":\"ok\"}}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"name\":\"first\",\"name\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "name": "first"
+      }
+    ],
+    "{\"objects\":[{\"runtime\":[]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":\"123\"}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":1.5}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":9223372036854775808}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":null,\"name\":null,\"category\":null,\"licenses\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"objects\":[{\"uuid\":\"selected\",\"name\":\"image\",\"size\":9007199254740993,\"storage_type\":null,\"licenses\":[{\"amount\":1,\"license\":{\"free\":9007199254740993,\"initial_purchase_requirement\":1.2300,\"subsequent_purchase_requirement\":1e99}}],\"meta\":{\"raw\":123},\"owner\":{\"uuid\":\"owner\"},\"runtime\":{\"is_snapshotable\":true,\"snapshots_allocated_size\":9007199254740993,\"storage_type\":\"ssd\"},\"snapshots\":[{\"uuid\":\"snap\"}],\"remote_snapshots\":[{\"uuid\":\"remote\"}],\"mounted_on\":[{\"uuid\":\"server\"}],\"tags\":[{\"uuid\":\"tag\",\"meta\":{\"n\":123},\"resources\":[{\"uuid\":\"res\"}]}],\"unknown\":{}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "licenses": [
+          {
+            "amount": 1,
+            "license": {
+              "free": "9007199254740993",
+              "initial_purchase_requirement": "1.2300",
+              "subsequent_purchase_requirement": "1e99",
+              "user_metric": ""
+            }
+          }
+        ],
+        "meta": {
+          "raw": 123
+        },
+        "mounted_on": [
+          {
+            "uuid": "server"
+          }
+        ],
+        "name": "image",
+        "owner": {
+          "uuid": "owner"
+        },
+        "remote_snapshots": [
+          {
+            "uuid": "remote"
+          }
+        ],
+        "runtime": {
+          "is_snapshotable": true,
+          "snapshots_allocated_size": 9007199254740993,
+          "storage_type": "ssd"
+        },
+        "size": 9007199254740993,
+        "snapshots": [
+          {
+            "uuid": "snap"
+          }
+        ],
+        "tags": [
+          {
+            "meta": {
+              "n": 123
+            },
+            "resources": [
+              {
+                "uuid": "res"
+              }
+            ],
+            "uuid": "tag"
+          }
+        ],
+        "uuid": "selected"
+      }
+    ],
+    "{\"objects\":[{}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"runtime\":[]}": "error",
+    "{\"size\":\"123\"}": "error",
+    "{\"size\":1.5}": "error",
+    "{\"size\":9223372036854775808}": "error",
+    "{\"size\":null,\"name\":null,\"category\":null,\"licenses\":null}": {},
+    "{\"uuid\":\"selected\",\"name\":\"image\",\"size\":9007199254740993,\"storage_type\":null,\"licenses\":[{\"amount\":1,\"license\":{\"free\":9007199254740993,\"initial_purchase_requirement\":1.2300,\"subsequent_purchase_requirement\":1e99}}],\"meta\":{\"raw\":123},\"owner\":{\"uuid\":\"owner\"},\"runtime\":{\"is_snapshotable\":true,\"snapshots_allocated_size\":9007199254740993,\"storage_type\":\"ssd\"},\"snapshots\":[{\"uuid\":\"snap\"}],\"remote_snapshots\":[{\"uuid\":\"remote\"}],\"mounted_on\":[{\"uuid\":\"server\"}],\"tags\":[{\"uuid\":\"tag\",\"meta\":{\"n\":123},\"resources\":[{\"uuid\":\"res\"}]}],\"unknown\":{}}": {
+      "licenses": [
+        {
+          "amount": 1,
+          "license": {
+            "free": "9007199254740993",
+            "initial_purchase_requirement": "1.2300",
+            "subsequent_purchase_requirement": "1e99",
+            "user_metric": ""
+          }
+        }
+      ],
+      "meta": {
+        "raw": 123
+      },
+      "mounted_on": [
+        {
+          "uuid": "server"
+        }
+      ],
+      "name": "image",
+      "owner": {
+        "uuid": "owner"
+      },
+      "remote_snapshots": [
+        {
+          "uuid": "remote"
+        }
+      ],
+      "runtime": {
+        "is_snapshotable": true,
+        "snapshots_allocated_size": 9007199254740993,
+        "storage_type": "ssd"
+      },
+      "size": 9007199254740993,
+      "snapshots": [
+        {
+          "uuid": "snap"
+        }
+      ],
+      "tags": [
+        {
+          "meta": {
+            "n": 123
+          },
+          "resources": [
+            {
+              "uuid": "res"
+            }
+          ],
+          "uuid": "tag"
+        }
+      ],
+      "uuid": "selected"
+    },
+    "{}": {}
+  },
+  "TestIPs": {
+    "[]": "error",
+    "null": {},
+    "{\"gateway\":\"first\",\"gateway\":null}": {
+      "gateway": "first"
+    },
+    "{\"nameservers\":[null,\"x\"]}": {
+      "nameservers": [
+        "",
+        "x"
+      ]
+    },
+    "{\"netmask\":\"24\"}": "error",
+    "{\"netmask\":1.5}": "error",
+    "{\"netmask\":9223372036854775808}": "error",
+    "{\"netmask\":null,\"gateway\":null,\"nameservers\":null,\"owner\":null,\"server\":null}": {},
+    "{\"objects\":[[]],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[null],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"objects\":[{\"gateway\":\"first\",\"gateway\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "gateway": "first"
+      }
+    ],
+    "{\"objects\":[{\"nameservers\":[null,\"x\"]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "nameservers": [
+          "",
+          "x"
+        ]
+      }
+    ],
+    "{\"objects\":[{\"netmask\":\"24\"}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"netmask\":1.5}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"netmask\":9223372036854775808}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"netmask\":null,\"gateway\":null,\"nameservers\":null,\"owner\":null,\"server\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"objects\":[{\"owner\":[]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"uuid\":\"185.12.6.183\",\"gateway\":\"185.12.6.1\",\"netmask\":9007199254740993,\"nameservers\":[\"1.2.3.4\",\"5.6.7.8\"],\"owner\":{\"uuid\":\"owner\"},\"server\":{\"uuid\":\"server\"},\"meta\":{\"n\":9007199254740993},\"unknown\":{}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "gateway": "185.12.6.1",
+        "meta": {
+          "n": 9007199254740992
+        },
+        "nameservers": [
+          "1.2.3.4",
+          "5.6.7.8"
+        ],
+        "netmask": 9007199254740993,
+        "owner": {
+          "uuid": "owner"
+        },
+        "server": {
+          "uuid": "server"
+        },
+        "uuid": "185.12.6.183"
+      }
+    ],
+    "{\"objects\":[{\"uuid\":\"185.12.6.183\",\"netmask\":24}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "netmask": 24,
+        "uuid": "185.12.6.183"
+      }
+    ],
+    "{\"objects\":[{}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"owner\":[]}": "error",
+    "{\"uuid\":\"185.12.6.183\",\"gateway\":\"185.12.6.1\",\"netmask\":9007199254740993,\"nameservers\":[\"1.2.3.4\",\"5.6.7.8\"],\"owner\":{\"uuid\":\"owner\"},\"server\":{\"uuid\":\"server\"},\"meta\":{\"n\":9007199254740993},\"unknown\":{}}": {
+      "gateway": "185.12.6.1",
+      "meta": {
+        "n": 9007199254740992
+      },
+      "nameservers": [
+        "1.2.3.4",
+        "5.6.7.8"
+      ],
+      "netmask": 9007199254740993,
+      "owner": {
+        "uuid": "owner"
+      },
+      "server": {
+        "uuid": "server"
+      },
+      "uuid": "185.12.6.183"
+    },
+    "{\"uuid\":\"185.12.6.183\",\"netmask\":24}": {
+      "netmask": 24,
+      "uuid": "185.12.6.183"
+    },
+    "{}": {}
+  },
+  "TestKeypairs": {
+    "": "error",
+    "null": {},
+    "{\"has_private_key\":\"bad\"}": "error",
+    "{\"meta\":[]}": "error",
+    "{\"meta\":null}": {},
+    "{\"meta\":{}}": {},
+    "{\"name\":null}": {},
+    "{\"private_key\":[]}": "error",
+    "{\"private_key\":null}": {},
+    "{\"public_key\":null}": {},
+    "{\"public_key\":{}}": "error",
+    "{\"uuid\":\"response\",\"name\":\"fixture\",\"private_key\":\"SYNTHETIC-PRIVATE-SENTINEL\",\"public_key\":\"ssh-fixture PUBLIC-ONLY\",\"fingerprint\":\"fixture\",\"has_private_key\":true,\"meta\":{\"n\":9007199254740993},\"unknown\":true}": {
+      "fingerprint": "fixture",
+      "has_private_key": true,
+      "meta": {
+        "n": 9007199254740992
+      },
+      "name": "fixture",
+      "private_key": "SYNTHETIC-PRIVATE-SENTINEL",
+      "public_key": "ssh-fixture PUBLIC-ONLY",
+      "uuid": "response"
+    },
+    "{\"uuid\":[]}": "error",
+    "{}": {}
+  },
+  "TestLibraryDrives": {
+    "[]": "error",
+    "null": {
+      "uuid": ""
+    },
+    "{\"category\":{}}": "error",
+    "{\"licenses\":[null,{\"license\":null}]}": {
+      "licenses": [
+        {},
+        {}
+      ],
+      "uuid": ""
+    },
+    "{\"licenses\":[{\"license\":{\"free\":1,\"free\":null}}]}": {
+      "licenses": [
+        {
+          "license": {
+            "free": "1",
+            "user_metric": ""
+          }
+        }
+      ],
+      "uuid": ""
+    },
+    "{\"licenses\":[{\"license\":{\"free\":true,\"free\":\"ok\"}}]}": "error",
+    "{\"name\":\"first\",\"name\":null}": {
+      "name": "first",
+      "uuid": ""
+    },
+    "{\"objects\":[[]],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[null],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "uuid": ""
+      }
+    ],
+    "{\"objects\":[{\"category\":{}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"licenses\":[null,{\"license\":null}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "licenses": [
+          {},
+          {}
+        ],
+        "uuid": ""
+      }
+    ],
+    "{\"objects\":[{\"licenses\":[{\"license\":{\"free\":1,\"free\":null}}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "licenses": [
+          {
+            "license": {
+              "free": "1",
+              "user_metric": ""
+            }
+          }
+        ],
+        "uuid": ""
+      }
+    ],
+    "{\"objects\":[{\"licenses\":[{\"license\":{\"free\":true,\"free\":\"ok\"}}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"name\":\"first\",\"name\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "name": "first",
+        "uuid": ""
+      }
+    ],
+    "{\"objects\":[{\"size\":\"123\"}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":1.5}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":9223372036854775808}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"size\":null,\"name\":null,\"category\":null,\"licenses\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "uuid": ""
+      }
+    ],
+    "{\"objects\":[{\"uuid\":\"selected\",\"name\":\"image\",\"size\":9007199254740993,\"storage_type\":null,\"licenses\":[{\"amount\":1,\"license\":{\"free\":9007199254740993,\"initial_purchase_requirement\":1.2300,\"subsequent_purchase_requirement\":1e99}}],\"meta\":{\"raw\":123},\"unknown\":{}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "licenses": [
+          {
+            "amount": 1,
+            "license": {
+              "free": "9007199254740993",
+              "initial_purchase_requirement": "1.2300",
+              "subsequent_purchase_requirement": "1e99",
+              "user_metric": ""
+            }
+          }
+        ],
+        "meta": {
+          "raw": 123
+        },
+        "name": "image",
+        "size": 9007199254740993,
+        "uuid": "selected"
+      }
+    ],
+    "{\"objects\":[{}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "uuid": ""
+      }
+    ],
+    "{\"size\":\"123\"}": "error",
+    "{\"size\":1.5}": "error",
+    "{\"size\":9223372036854775808}": "error",
+    "{\"size\":null,\"name\":null,\"category\":null,\"licenses\":null}": {
+      "uuid": ""
+    },
+    "{\"uuid\":\"selected\",\"name\":\"image\",\"size\":9007199254740993,\"storage_type\":null,\"licenses\":[{\"amount\":1,\"license\":{\"free\":9007199254740993,\"initial_purchase_requirement\":1.2300,\"subsequent_purchase_requirement\":1e99}}],\"meta\":{\"raw\":123},\"unknown\":{}}": {
+      "licenses": [
+        {
+          "amount": 1,
+          "license": {
+            "free": "9007199254740993",
+            "initial_purchase_requirement": "1.2300",
+            "subsequent_purchase_requirement": "1e99",
+            "user_metric": ""
+          }
+        }
+      ],
+      "meta": {
+        "raw": 123
+      },
+      "name": "image",
+      "size": 9007199254740993,
+      "uuid": "selected"
+    },
+    "{}": {
+      "uuid": ""
+    }
+  },
+  "TestLicenses": {
+    "": "error",
+    "[]": "error",
+    "null": null,
+    "{\"meta\":{\"limit\":\"bad\"}}": "error",
+    "{\"objects\":[],\"objects\":[{\"name\":\"last\"}]} {}": [
+      {
+        "name": "last",
+        "user_metric": ""
+      }
+    ],
+    "{\"objects\":[null,{}]}": [
+      {
+        "user_metric": ""
+      },
+      {
+        "user_metric": ""
+      }
+    ],
+    "{\"objects\":[{\"burstable\":\"true\"}]}": "error",
+    "{\"objects\":[{\"free\":1,\"free\":null,\"initial_purchase_requirement\":-0,\"subsequent_purchase_requirement\":1e999}]}": [
+      {
+        "free": "1",
+        "initial_purchase_requirement": "-0",
+        "subsequent_purchase_requirement": "1e999",
+        "user_metric": ""
+      }
+    ],
+    "{\"objects\":[{\"free\":true,\"free\":\"ok\"}]}": "error",
+    "{\"objects\":[{\"free\":{}}]}": "error",
+    "{\"objects\":[{\"initial_purchase_requirement\":[]}]}": "error",
+    "{\"objects\":[{\"name\":\"win\",\"burstable\":true,\"long_name\":\"Windows\",\"resource_uri\":\"uri\",\"type\":\"instance\",\"user_metric\":\"smp\",\"free\":9007199254740993,\"initial_purchase_requirement\":1.20e3,\"subsequent_purchase_requirement\":\"7\"}],\"meta\":{\"limit\":20,\"offset\":0,\"total_count\":99,\"next\":\"https://untrusted.invalid\"}}": [
+      {
+        "burstable": true,
+        "free": "9007199254740993",
+        "initial_purchase_requirement": "1.20e3",
+        "long_name": "Windows",
+        "name": "win",
+        "resource_uri": "uri",
+        "subsequent_purchase_requirement": "7",
+        "type": "instance",
+        "user_metric": "smp"
+      }
+    ],
+    "{\"objects\":[{\"name\":1}]}": "error",
+    "{\"objects\":[{\"name\":null,\"free\":null}]}": [
+      {
+        "user_metric": ""
+      }
+    ],
+    "{\"objects\":null}": null,
+    "{\"objects\":{}}": "error",
+    "{}": null
+  },
+  "TestLocations": {
+    "": "error",
+    "[]": "error",
+    "null": null,
+    "{\"meta\":{\"limit\":\"bad\"}}": "error",
+    "{\"objects\":[],\"objects\":[{\"id\":\"last\"}]} {}": [
+      {
+        "id": "last"
+      }
+    ],
+    "{\"objects\":[null,{}]}": [
+      {},
+      {}
+    ],
+    "{\"objects\":[{\"id\":\"ZRH\",\"api_endpoint\":\"a\",\"country_code\":\"CH\",\"display_name\":\"Zurich\",\"alternative_frontend_url\":\"b\",\"default_frontend_signup_url\":\"c\",\"default_frontend_url\":\"d\",\"documentation_url\":\"e\",\"upload_url\":\"f\",\"websocket_url\":\"g\"}],\"meta\":{\"limit\":20,\"offset\":0,\"total_count\":99,\"next\":\"https://untrusted.invalid\"}}": [
+      {
+        "alternative_frontend_url": "b",
+        "api_endpoint": "a",
+        "country_code": "CH",
+        "default_frontend_signup_url": "c",
+        "default_frontend_url": "d",
+        "display_name": "Zurich",
+        "documentation_url": "e",
+        "id": "ZRH",
+        "upload_url": "f",
+        "websocket_url": "g"
+      }
+    ],
+    "{\"objects\":[{\"id\":1}]}": "error",
+    "{\"objects\":[{\"id\":null}]}": [
+      {}
+    ],
+    "{\"objects\":null}": null,
+    "{\"objects\":{}}": "error",
+    "{}": null
+  },
+  "TestPubkeys": {
+    "": "error",
+    "null": {},
+    "{\"has_private_key\":\"bad\"}": "error",
+    "{\"meta\":[]}": "error",
+    "{\"meta\":null}": {},
+    "{\"meta\":{}}": {},
+    "{\"name\":null}": {},
+    "{\"public_key\":null}": {},
+    "{\"public_key\":{}}": "error",
+    "{\"uuid\":\"response\",\"name\":\"fixture\",\"public_key\":\"ssh-fixture PUBLIC-ONLY\",\"fingerprint\":\"fixture\",\"has_private_key\":true,\"meta\":{\"n\":9007199254740993},\"unknown\":true}": {
+      "fingerprint": "fixture",
+      "has_private_key": true,
+      "meta": {
+        "n": 9007199254740992
+      },
+      "name": "fixture",
+      "public_key": "ssh-fixture PUBLIC-ONLY",
+      "uuid": "response"
+    },
+    "{\"uuid\":[]}": "error",
+    "{}": {}
+  },
+  "TestServer": {
+    "[]": "error",
+    "null": {},
+    "{\"cpu\":\"bad\"}": "error",
+    "{\"cpu\":9223372036854775808}": "error",
+    "{\"drives\":[],\"nics\":[],\"jobs\":null}": {},
+    "{\"drives\":[null,{\"drive\":null}],\"nics\":[null],\"meta\":null}": {
+      "drives": [
+        {},
+        {}
+      ],
+      "nics": [
+        {}
+      ]
+    },
+    "{\"drives\":[{\"drive\":{\"licenses\":[{\"license\":{\"free\":1,\"free\":null}}]}}]}": {
+      "drives": [
+        {
+          "drive": {
+            "licenses": [
+              {
+                "license": {
+                  "free": "1",
+                  "user_metric": ""
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "{\"drives\":[{\"drive\":{\"licenses\":[{\"license\":{\"free\":true}}]}}]}": "error",
+    "{\"mem\":1.5}": "error",
+    "{\"runtime\":[]}": "error",
+    "{\"uuid\":\"selected\",\"cpu\":9007199254740993,\"mem\":9007199254740993,\"epcs\":[{\"size\":9007199254740993}],\"jobs\":[{\"n\":9007199254740993}],\"drives\":[{\"boot_order\":1,\"drive\":{\"size\":9007199254740993,\"licenses\":[{\"amount\":9007199254740993,\"license\":{\"free\":9007199254740993,\"initial_purchase_requirement\":1.2300,\"subsequent_purchase_requirement\":1e99}}]}}],\"nics\":[{\"boot_order\":null,\"firewall_policy\":{\"uuid\":\"fw\",\"rules\":[{\"action\":\"accept\"}]},\"ip_v4_conf\":{\"conf\":\"static\",\"ip\":{\"uuid\":\"192.0.2.1\",\"netmask\":24}},\"vlan\":{\"uuid\":\"vlan\",\"subscription\":{\"id\":9007199254740993}}}],\"meta\":{\"n\":9007199254740993,\"nested\":{}},\"pubkeys\":[{\"uuid\":\"key\",\"private_key\":\"synthetic\"}],\"runtime\":{\"nics\":[{\"interface_type\":\"public\",\"ip_v4\":{\"uuid\":\"192.0.2.2\"}}]},\"status\":\"running\",\"unknown\":{\"x\":1}}": {
+      "cpu": 9007199254740993,
+      "drives": [
+        {
+          "boot_order": 1,
+          "drive": {
+            "licenses": [
+              {
+                "amount": 9007199254740993,
+                "license": {
+                  "free": "9007199254740993",
+                  "initial_purchase_requirement": "1.2300",
+                  "subsequent_purchase_requirement": "1e99",
+                  "user_metric": ""
+                }
+              }
+            ],
+            "size": 9007199254740993
+          }
+        }
+      ],
+      "epcs": [
+        {
+          "size": 9007199254740993
+        }
+      ],
+      "mem": 9007199254740993,
+      "meta": {
+        "n": 9007199254740992,
+        "nested": {}
+      },
+      "nics": [
+        {
+          "firewall_policy": {
+            "rules": [
+              {
+                "action": "accept"
+              }
+            ],
+            "servers": [],
+            "tags": [],
+            "uuid": "fw"
+          },
+          "ip_v4_conf": {
+            "conf": "static",
+            "ip": {
+              "netmask": 24,
+              "uuid": "192.0.2.1"
+            }
+          },
+          "vlan": {
+            "subscription": {
+              "id": 9007199254740993
+            },
+            "uuid": "vlan"
+          }
+        }
+      ],
+      "pubkeys": [
+        {
+          "private_key": "synthetic",
+          "uuid": "key"
+        }
+      ],
+      "runtime": {
+        "nics": [
+          {
+            "interface_type": "public",
+            "ip_v4": {
+              "uuid": "192.0.2.2"
+            },
+            "ip_v6": {}
+          }
+        ]
+      },
+      "status": "running",
+      "uuid": "selected"
+    },
+    "{}": {}
+  },
+  "TestServerCreate": {
+    "create request": {
+      "objects": [
+        {
+          "cpu": 2000,
+          "mem": 536870912,
+          "meta": {
+            "keep": "value"
+          },
+          "name": "input",
+          "nics": [
+            {
+              "ip_v4_conf": {
+                "conf": "dhcp"
+              }
+            }
+          ],
+          "pubkeys": [
+            {
+              "uuid": "key"
+            }
+          ],
+          "smp": 2,
+          "tags": [
+            {
+              "uuid": "tag"
+            }
+          ],
+          "vnc_password": "synthetic"
+        }
+      ]
+    },
+    "{\"uuid\":\"created\",\"auto_start\":true,\"context\":true,\"cpu\":2000,\"cpu_type\":\"amd\",\"cpus_instead_of_cores\":true,\"enable_numa\":true,\"epcs\":[{\"size\":8}],\"hypervisor\":\"kvm\",\"mem\":536870912,\"meta\":{\"n\":9007199254740993,\"nested\":{\"x\":null}},\"name\":\"created\",\"owner\":{\"uuid\":\"owner\"},\"resource_uri\":\"/servers/created/\",\"smp\":2,\"status\":\"stopped\",\"vnc_password\":\"synthetic\",\"jobs\":[{\"uuid\":\"job\"}],\"drives\":[{\"boot_order\":2,\"dev_channel\":\"0:2\",\"device\":\"virtio\",\"drive\":{\"uuid\":\"drive\",\"size\":9007199254740993,\"licenses\":[{\"amount\":3,\"license\":{\"free\":9007199254740993,\"initial_purchase_requirement\":1.2300,\"subsequent_purchase_requirement\":\"42\"}}],\"meta\":{\"n\":9007199254740993},\"runtime\":{\"storage_type\":\"nvme\"}}}],\"nics\":[{\"boot_order\":1,\"mac\":\"aa:bb\",\"model\":\"virtio\",\"firewall_policy\":{\"uuid\":\"fw\",\"rules\":[{\"action\":\"accept\",\"dst_port\":\"443\"}],\"tags\":[{\"uuid\":\"tag\"}]},\"ip_v4_conf\":{\"conf\":\"static\",\"ip\":{\"uuid\":\"192.0.2.1\",\"netmask\":24}},\"ip_v6_conf\":{\"conf\":\"manual\"},\"vlan\":{\"uuid\":\"vlan\",\"subscription\":{\"id\":123}}}],\"pubkeys\":[{\"uuid\":\"key\",\"public_key\":\"synthetic\",\"private_key\":\"synthetic\",\"meta\":{\"nested\":true}}],\"tags\":[{\"uuid\":\"tag\",\"name\":\"tag\"}],\"runtime\":{\"nics\":[{\"interface_type\":\"public\",\"ip_v4\":{\"uuid\":\"192.0.2.1\"},\"ip_v6\":{\"uuid\":\"::1\"}}]},\"unknown\":{\"ignored\":true}}": {
+      "auto_start": true,
+      "context": true,
+      "cpu": 2000,
+      "cpu_type": "amd",
+      "cpus_instead_of_cores": true,
+      "drives": [
+        {
+          "boot_order": 2,
+          "dev_channel": "0:2",
+          "device": "virtio",
+          "drive": {
+            "licenses": [
+              {
+                "amount": 3,
+                "license": {
+                  "free": "9007199254740993",
+                  "initial_purchase_requirement": "1.2300",
+                  "subsequent_purchase_requirement": "42",
+                  "user_metric": ""
+                }
+              }
+            ],
+            "meta": {
+              "n": 9007199254740992
+            },
+            "runtime": {
+              "storage_type": "nvme"
+            },
+            "size": 9007199254740993,
+            "uuid": "drive"
+          }
+        }
+      ],
+      "enable_numa": true,
+      "epcs": [
+        {
+          "size": 8
+        }
+      ],
+      "hypervisor": "kvm",
+      "mem": 536870912,
+      "meta": {
+        "n": 9007199254740992,
+        "nested": {
+          "x": null
+        }
+      },
+      "name": "created",
+      "nics": [
+        {
+          "boot_order": 1,
+          "firewall_policy": {
+            "rules": [
+              {
+                "action": "accept",
+                "dst_port": "443"
+              }
+            ],
+            "servers": [],
+            "tags": [
+              {
+                "uuid": "tag"
+              }
+            ],
+            "uuid": "fw"
+          },
+          "ip_v4_conf": {
+            "conf": "static",
+            "ip": {
+              "netmask": 24,
+              "uuid": "192.0.2.1"
+            }
+          },
+          "ip_v6_conf": {
+            "conf": "manual"
+          },
+          "mac": "aa:bb",
+          "model": "virtio",
+          "vlan": {
+            "subscription": {
+              "id": 123
+            },
+            "uuid": "vlan"
+          }
+        }
+      ],
+      "owner": {
+        "uuid": "owner"
+      },
+      "pubkeys": [
+        {
+          "meta": {
+            "nested": true
+          },
+          "private_key": "synthetic",
+          "public_key": "synthetic",
+          "uuid": "key"
+        }
+      ],
+      "resource_uri": "/servers/created/",
+      "runtime": {
+        "nics": [
+          {
+            "interface_type": "public",
+            "ip_v4": {
+              "uuid": "192.0.2.1"
+            },
+            "ip_v6": {
+              "uuid": "::1"
+            }
+          }
+        ]
+      },
+      "smp": 2,
+      "status": "stopped",
+      "tags": [
+        {
+          "name": "tag",
+          "uuid": "tag"
+        }
+      ],
+      "uuid": "created",
+      "vnc_password": "synthetic"
+    },
+    "{\"uuid\":\"created\",\"drives\":[null,{\"drive\":null}],\"jobs\":null,\"nics\":[],\"pubkeys\":[],\"tags\":[]}": {
+      "drives": [
+        {},
+        {}
+      ],
+      "uuid": "created"
+    },
+    "{\"uuid\":\"created\"}": {
+      "uuid": "created"
+    }
+  },
+  "TestSnapshots": {
+    "": "error",
+    "null": {},
+    "{\"allocated_size\":\"bad\"}": "error",
+    "{\"drive\":[]}": "error",
+    "{\"drive\":null}": {},
+    "{\"drive\":{}}": {
+      "drive": {}
+    },
+    "{\"name\":null}": {},
+    "{\"owner\":[]}": "error",
+    "{\"tags\":{}}": "error",
+    "{\"uuid\":\"response\",\"drive\":{\"uuid\":\"drive\",\"licenses\":[{\"name\":\"x\"}]},\"meta\":{\"n\":9007199254740993},\"tags\":[],\"unknown\":true}": {
+      "drive": {
+        "licenses": [
+          {}
+        ],
+        "uuid": "drive"
+      },
+      "meta": {
+        "n": 9007199254740992
+      },
+      "uuid": "response"
+    },
+    "{}": {}
+  },
+  "TestSubscriptions": {
+    "": "error",
+    "[]": "error",
+    "null": null,
+    "{\"meta\":{\"limit\":\"bad\"}}": "error",
+    "{\"objects\":[],\"objects\":[{\"uuid\":\"last\"}]} {}": [
+      {
+        "uuid": "last"
+      }
+    ],
+    "{\"objects\":[null,{}]}": [
+      {},
+      {}
+    ],
+    "{\"objects\":[{\"amount\":\"1\",\"amount\":null,\"price\":\"-0\",\"remaining\":\"1e999\"}]}": [
+      {
+        "amount": "1",
+        "price": "-0",
+        "remaining": "1e999"
+      }
+    ],
+    "{\"objects\":[{\"amount\":9007199254740993}]}": "error",
+    "{\"objects\":[{\"amount\":null,\"auto_renew\":null}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"amount\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"amount\":true,\"amount\":\"ok\"}]}": "error",
+    "{\"objects\":[{\"auto_renew\":\"true\"}]}": "error",
+    "{\"objects\":[{\"auto_renew\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"free_tier\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"id\":14}]}": "error",
+    "{\"objects\":[{\"id\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"price\":1.23}]}": "error",
+    "{\"objects\":[{\"price\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"remaining\":2}]}": "error",
+    "{\"objects\":[{\"remaining\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"subscribed_object\":{}}]}": "error",
+    "{\"objects\":[{\"uuid\":\"selected\",\"id\":\"14\",\"amount\":\"9007199254740993\",\"price\":\"0.000003839842975139617919921875\",\"remaining\":\"0E-20\",\"auto_renew\":true,\"free_tier\":false,\"subscribed_object\":null,\"unknown\":{}}],\"meta\":{\"limit\":20,\"offset\":0,\"total_count\":99,\"next\":\"https://untrusted.invalid\"}}": [
+      {
+        "amount": "9007199254740993",
+        "auto_renew": true,
+        "id": "14",
+        "price": "0.000003839842975139617919921875",
+        "remaining": "0E-20",
+        "uuid": "selected"
+      }
+    ],
+    "{\"objects\":[{\"uuid\":null,\"unknown\":{\"deep\":123}}]}": [
+      {}
+    ],
+    "{\"objects\":null}": null,
+    "{\"objects\":{}}": "error",
+    "{}": null
+  },
+  "TestTags": {
+    "null": null,
+    "{\"meta\":{\"limit\":\"bad\"}}": "error",
+    "{\"objects\":[]}": [],
+    "{\"objects\":[null,{}]}": [
+      {},
+      {}
+    ],
+    "{\"objects\":[{\"owner\":[]}]}": "error",
+    "{\"objects\":[{\"owner\":null,\"resources\":null,\"meta\":null,\"name\":null}]}": [
+      {}
+    ],
+    "{\"objects\":[{\"resources\":{}}]}": "error",
+    "{\"objects\":[{\"uuid\":\"tag-id\",\"name\":\"blue\",\"meta\":{\"n\":9007199254740993},\"owner\":{\"uuid\":\"o\"},\"resources\":[{\"uuid\":\"a\",\"res_type\":\"server\",\"owner\":{\"uuid\":\"nested\"}},{\"uuid\":\"b\"}],\"unknown\":{}}],\"meta\":{\"limit\":20,\"total_count\":99,\"next\":\"ignored\"}}": [
+      {
+        "meta": {
+          "n": 9007199254740992
+        },
+        "name": "blue",
+        "owner": {
+          "uuid": "o"
+        },
+        "resources": [
+          {
+            "owner": {
+              "uuid": "nested"
+            },
+            "res_type": "server",
+            "uuid": "a"
+          },
+          {
+            "uuid": "b"
+          }
+        ],
+        "uuid": "tag-id"
+      }
+    ],
+    "{\"objects\":null}": null,
+    "{\"objects\":{}}": "error",
+    "{}": null
+  },
+  "TestVLANs": {
+    "[]": "error",
+    "null": {},
+    "{\"objects\":[[]],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[null],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"objects\":[{\"owner\":[]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"servers\":[null,{}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "servers": [
+          {},
+          {}
+        ]
+      }
+    ],
+    "{\"objects\":[{\"subscription\":null,\"owner\":null,\"servers\":null,\"tags\":null,\"meta\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"objects\":[{\"subscription\":{\"id\":\"12\"}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"subscription\":{\"id\":1.5}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"subscription\":{\"id\":9223372036854775808}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"tags\":[{\"resources\":{}}]}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": "error",
+    "{\"objects\":[{\"uuid\":\"first\",\"uuid\":null}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "uuid": "first"
+      }
+    ],
+    "{\"objects\":[{\"uuid\":\"vlan-id\",\"subscription\":{\"id\":12}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "subscription": {
+          "id": 12
+        },
+        "uuid": "vlan-id"
+      }
+    ],
+    "{\"objects\":[{\"uuid\":\"vlan-id\",\"subscription\":{\"id\":9007199254740993,\"resource_uri\":\"subscription\"},\"owner\":{\"uuid\":\"owner\"},\"servers\":[{\"uuid\":\"a\"},{\"uuid\":\"b\"}],\"tags\":[{\"name\":\"tag\",\"resources\":[{\"uuid\":\"r\",\"res_type\":\"server\",\"owner\":{\"uuid\":\"o\"}}]}],\"meta\":{\"name\":\"blue\",\"n\":9007199254740993},\"unknown\":{}}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {
+        "meta": {
+          "n": 9007199254740992,
+          "name": "blue"
+        },
+        "owner": {
+          "uuid": "owner"
+        },
+        "servers": [
+          {
+            "uuid": "a"
+          },
+          {
+            "uuid": "b"
+          }
+        ],
+        "subscription": {
+          "id": 9007199254740993,
+          "resource_uri": "subscription"
+        },
+        "tags": [
+          {
+            "name": "tag",
+            "resources": [
+              {
+                "owner": {
+                  "uuid": "o"
+                },
+                "res_type": "server",
+                "uuid": "r"
+              }
+            ]
+          }
+        ],
+        "uuid": "vlan-id"
+      }
+    ],
+    "{\"objects\":[{}],\"meta\":{\"limit\":0,\"total_count\":9,\"next\":\"ignored\"}}": [
+      {}
+    ],
+    "{\"owner\":[]}": "error",
+    "{\"servers\":[null,{}]}": {
+      "servers": [
+        {},
+        {}
+      ]
+    },
+    "{\"subscription\":null,\"owner\":null,\"servers\":null,\"tags\":null,\"meta\":null}": {},
+    "{\"subscription\":{\"id\":\"12\"}}": "error",
+    "{\"subscription\":{\"id\":1.5}}": "error",
+    "{\"subscription\":{\"id\":9223372036854775808}}": "error",
+    "{\"tags\":[{\"resources\":{}}]}": "error",
+    "{\"uuid\":\"first\",\"uuid\":null}": {
+      "uuid": "first"
+    },
+    "{\"uuid\":\"vlan-id\",\"subscription\":{\"id\":12}}": {
+      "subscription": {
+        "id": 12
+      },
+      "uuid": "vlan-id"
+    },
+    "{\"uuid\":\"vlan-id\",\"subscription\":{\"id\":9007199254740993,\"resource_uri\":\"subscription\"},\"owner\":{\"uuid\":\"owner\"},\"servers\":[{\"uuid\":\"a\"},{\"uuid\":\"b\"}],\"tags\":[{\"name\":\"tag\",\"resources\":[{\"uuid\":\"r\",\"res_type\":\"server\",\"owner\":{\"uuid\":\"o\"}}]}],\"meta\":{\"name\":\"blue\",\"n\":9007199254740993},\"unknown\":{}}": {
+      "meta": {
+        "n": 9007199254740992,
+        "name": "blue"
+      },
+      "owner": {
+        "uuid": "owner"
+      },
+      "servers": [
+        {
+          "uuid": "a"
+        },
+        {
+          "uuid": "b"
+        }
+      ],
+      "subscription": {
+        "id": 9007199254740993,
+        "resource_uri": "subscription"
+      },
+      "tags": [
+        {
+          "name": "tag",
+          "resources": [
+            {
+              "owner": {
+                "uuid": "o"
+              },
+              "res_type": "server",
+              "uuid": "r"
+            }
+          ]
+        }
+      ],
+      "uuid": "vlan-id"
+    },
+    "{}": {}
+  }
+}

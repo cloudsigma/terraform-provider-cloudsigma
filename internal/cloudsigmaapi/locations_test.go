@@ -2,15 +2,11 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestLocations(t *testing.T) {
@@ -37,14 +33,7 @@ func TestLocations(t *testing.T) {
 			if (err == nil) != tc.valid || calls != 1 || !b.closed {
 				t.Fatalf("%v calls%d", err, calls)
 			}
-			if tc.valid {
-				var legacy struct {
-					Objects []cloudsigma.Location `json:"objects"`
-				}
-				if e := json.NewDecoder(strings.NewReader(tc.body)).Decode(&legacy); e != nil || !locationEqual(got, legacy.Objects) {
-					t.Fatal("compatibility")
-				}
-			}
+			expectProjection(t, tc.body, got, err)
 		})
 	}
 	for _, code := range []int{201, 204, 301, 404, 500} {
@@ -72,17 +61,4 @@ func TestLocations(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-}
-
-// The pinned SDK model is an independent compatibility oracle, test-only.
-func locationEqual(got []Location, legacy []cloudsigma.Location) bool {
-	if len(got) != len(legacy) {
-		return false
-	}
-	for i := range got {
-		if !reflect.DeepEqual(got[i], Location(legacy[i])) {
-			return false
-		}
-	}
-	return (got == nil) == (legacy == nil)
 }

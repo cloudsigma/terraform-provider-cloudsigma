@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func init() {
@@ -31,7 +31,7 @@ func testSweepSSHKeys(region string) error {
 		return err
 	}
 
-	keypairs, _, err := client.Keypairs.List(ctx)
+	keypairs, err := client.Keypairs(ctx)
 	if err != nil {
 		return fmt.Errorf("getting SSH keys list: %s", err)
 	}
@@ -39,7 +39,7 @@ func testSweepSSHKeys(region string) error {
 	for _, keypair := range keypairs {
 		if strings.HasPrefix(keypair.Name, accTestPrefix) {
 			slog.Info("Deleting cloudsigma_ssh_key", "name", keypair.Name, "uuid", keypair.UUID)
-			_, err := client.Keypairs.Delete(ctx, keypair.UUID)
+			err := client.DeleteKeypair(ctx, keypair.UUID)
 			if err != nil {
 				slog.Warn("Error deleting SSH key during sweep", "name", keypair.Name, "error", err)
 			}
@@ -50,7 +50,7 @@ func testSweepSSHKeys(region string) error {
 }
 
 func TestAccResourceCloudSigmaSSHKey_basic(t *testing.T) {
-	var sshKey cloudsigma.Keypair
+	var sshKey cloudsigmaapi.Keypair
 	sshKeyName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.Test(t, resource.TestCase{
@@ -75,7 +75,7 @@ func TestAccResourceCloudSigmaSSHKey_basic(t *testing.T) {
 }
 
 func TestAccResourceCloudSigmaSSHKey_update(t *testing.T) {
-	var sshKey cloudsigma.Keypair
+	var sshKey cloudsigmaapi.Keypair
 	sshKeyName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 	sshKeyNameUpdated := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 	sshKeyPublic, _, err := acctest.RandSSHKeyPair("cloudsigma@ssh-acceptance-test")
@@ -177,8 +177,8 @@ func testAccCheckSSHKeyDestroy(s *terraform.State) error {
 			continue
 		}
 
-		_, response, err := client.Keypairs.Get(ctx, rs.Primary.ID)
-		if err := requireDestroyed(response, err); err != nil {
+		_, err := client.Keypair(ctx, rs.Primary.ID)
+		if err := requireDestroyed(err); err != nil {
 			return err
 		}
 	}
@@ -186,7 +186,7 @@ func testAccCheckSSHKeyDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckSSHKeyExists(n string, sshKey *cloudsigma.Keypair) resource.TestCheckFunc {
+func testAccCheckSSHKeyExists(n string, sshKey *cloudsigmaapi.Keypair) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -203,7 +203,7 @@ func testAccCheckSSHKeyExists(n string, sshKey *cloudsigma.Keypair) resource.Tes
 			return err
 		}
 
-		retrievedSSHKey, _, err := client.Keypairs.Get(ctx, rs.Primary.ID)
+		retrievedSSHKey, err := client.Keypair(ctx, rs.Primary.ID)
 		if err != nil {
 			return fmt.Errorf("could not get SSH key: %s", err)
 		}

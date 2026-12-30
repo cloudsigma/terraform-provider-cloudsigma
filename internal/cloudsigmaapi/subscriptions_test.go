@@ -5,12 +5,9 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestSubscriptions(t *testing.T) {
@@ -61,14 +58,7 @@ func TestSubscriptions(t *testing.T) {
 			if (err == nil) != tc.valid || calls != 1 || !b.closed {
 				t.Fatalf("%v calls%d", err, calls)
 			}
-			legacyClient := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(func(*http.Request) (*http.Response, error) {
-				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
-			})}))
-			legacy, _, legacyErr := legacyClient.Subscriptions.List(context.Background())
-			if (legacyErr == nil) != tc.valid || (tc.valid && !subscriptionEqual(got, legacy)) {
-				t.Fatalf("pinned service oracle: %v got=%+v legacy=%+v", legacyErr, got, legacy)
-			}
-
+			expectProjection(t, tc.body, got, err)
 		})
 	}
 	for _, code := range []int{201, 204, 301, 404, 500} {
@@ -98,22 +88,9 @@ func TestSubscriptions(t *testing.T) {
 	}
 }
 
-// The pinned SDK model is an independent compatibility oracle, test-only.
-func subscriptionEqual(got []Subscription, legacy []cloudsigma.Subscription) bool {
-	if len(got) != len(legacy) {
-		return false
-	}
-	for i := range got {
-		if !reflect.DeepEqual(got[i], Subscription(legacy[i])) {
-			return false
-		}
-	}
-	return (got == nil) == (legacy == nil)
-}
+type roundTripFunc func(*http.Request) (*http.Response, error)
 
-type subscriptionOracleRT func(*http.Request) (*http.Response, error)
-
-func (f subscriptionOracleRT) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func subscriptionReadError(t *testing.T) {
 	b := &trackedBody{Reader: reviewFailReader{}}

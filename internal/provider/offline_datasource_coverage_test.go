@@ -3,8 +3,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"io"
-	"net/http"
 	"strings"
 	"testing"
 
@@ -13,8 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 // TestOfflineDatasourceCoverage exercises actual Framework config decoding and state
@@ -74,15 +70,8 @@ func TestOfflineDatasourceCoverage(t *testing.T) {
 						path, query = route[:i], route[i+1:]
 					}
 					native := libraryFixture(t, code, body, &calls, path, query, tc.name == "ip" || tc.name == "vlan")
-					client := cs.NewClient(cs.NewTokenCredentialsProvider("synthetic"), cs.WithLocation("next"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(q *http.Request) (*http.Response, error) {
-						calls++
-						if q.Method != "GET" || q.URL.RequestURI() != "/api/2.0/"+tc.route {
-							t.Fatalf("unexpected request %s %s", q.Method, q.URL.RequestURI())
-						}
-						return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: q}, nil
-					})}))
 					var conf datasource.ConfigureResponse
-					d.(datasource.DataSourceWithConfigure).Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Native: native, Legacy: client, Auth: authToken}}, &conf)
+					d.(datasource.DataSourceWithConfigure).Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Native: native, Auth: authToken}}, &conf)
 					if conf.Diagnostics.HasError() {
 						t.Fatal(conf.Diagnostics)
 					}

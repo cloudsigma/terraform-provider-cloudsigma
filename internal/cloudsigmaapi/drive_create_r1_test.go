@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 type reviewBody struct {
@@ -70,7 +68,7 @@ func TestIndependentPOST(t *testing.T) {
 			}
 		})
 	}
-	t.Run("numeric-sdk", func(t *testing.T) {
+	t.Run("numeric", func(t *testing.T) {
 		var bodies []string
 		rt := func(r *http.Request) (*http.Response, error) {
 			b, _ := io.ReadAll(r.Body)
@@ -78,13 +76,11 @@ func TestIndependentPOST(t *testing.T) {
 			return &http.Response{StatusCode: 201, Body: io.NopCloser(strings.NewReader(`{"objects":[{"uuid":"ok","meta":{"x":{"nested":"v"}}}]}`))}, nil
 		}
 		c := reviewNativeNew(rt)
-		a, _ := c.CreateDrive(context.Background(), DriveCreateRequest{Name: "n", Media: "disk", Size: 9007199254740993})
-		sdk := cs.NewClient(cs.NewTokenCredentialsProvider("synthetic"), cs.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
-		_, _, e := sdk.Drives.Create(context.Background(), &cs.DriveCreateRequest{Drives: []cs.Drive{{Name: "n", Media: "disk", Size: 9007199254740993}}})
+		a, e := c.CreateDrive(context.Background(), DriveCreateRequest{Name: "n", Media: "disk", Size: 9007199254740993})
 		var x, y interface{}
 		dx := json.NewDecoder(strings.NewReader(bodies[0]))
 		dx.UseNumber()
-		dy := json.NewDecoder(strings.NewReader(bodies[1]))
+		dy := json.NewDecoder(strings.NewReader(`{"objects":[{"media":"disk","name":"n","size":9007199254740993}]}`))
 		dy.UseNumber()
 		if err := dx.Decode(&x); err != nil {
 			t.Fatal(err)
@@ -115,7 +111,7 @@ func TestDriveCreateR1Transport(t *testing.T) {
 		t.Run(fmt.Sprint(code), func(t *testing.T) {
 			calls := 0
 			c := reviewNativeNew(nil)
-			c.transport = &http.Client{Transport: subscriptionOracleRT(func(r *http.Request) (*http.Response, error) {
+			c.transport = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 				calls++
 				return &http.Response{StatusCode: code, Header: http.Header{"Location": []string{"https://zrh.cloudsigma.com/api/2.0/drives/second/"}}, Body: io.NopCloser(strings.NewReader("PRIVATE")), Request: r}, nil
 			}), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}

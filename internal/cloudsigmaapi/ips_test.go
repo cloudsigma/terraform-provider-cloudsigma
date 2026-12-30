@@ -2,15 +2,11 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestIPs(t *testing.T) {
@@ -38,37 +34,17 @@ func TestIPs(t *testing.T) {
 					}
 					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 				})
-				oracle := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(func(r *http.Request) (*http.Response, error) {
-					want := "/api/2.0/ips/185.12.6.183/"
-					query := ""
-					if !single {
-						want = "/api/2.0/ips/detail/"
-						query = ""
-					}
-					if r.URL.Path != want || r.URL.RawQuery != query {
-						t.Fatal(r.URL)
-					}
-					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
-				})}))
-				var got, old any
-				var e, oe error
+				var got any
+				var e error
 				if single {
 					got, e = c.IP(context.Background(), "185.12.6.183")
-					old, _, oe = oracle.IPs.Get(context.Background(), "185.12.6.183")
 				} else {
 					got, e = c.IPs(context.Background())
-					old, _, oe = oracle.IPs.List(context.Background())
 				}
-				if (e == nil) != (oe == nil) || calls != 1 {
-					t.Fatalf("native %v oracle %v", e, oe)
+				if calls != 1 {
+					t.Fatal(calls)
 				}
-				if e == nil {
-					a, _ := json.Marshal(got)
-					b, _ := json.Marshal(old)
-					if !reflect.DeepEqual(a, b) {
-						t.Fatalf("%s != %s", a, b)
-					}
-				}
+				expectProjection(t, body, got, e)
 			})
 		}
 	}

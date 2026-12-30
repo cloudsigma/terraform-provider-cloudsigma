@@ -21,7 +21,7 @@ type trackedBody struct {
 
 func (b *trackedBody) Close() error { b.closed = true; return nil }
 func TestClient(t *testing.T) {
-	for location, host := range map[string]string{"ZRH": "zrh.cloudsigma.com", "dub": "ec.servecentric.com", "ruh": "ruh.cld.v2.sa", "adb": "siaflex.cloud", "wdc": "wdc.alpha3cloud.com"} {
+	for location, host := range map[string]string{"ZRH": "zrh.cloudsigma.com", "dub": "ec.servecentric.com", "ruh": "ruh.cld.v2.sa", "adb": "siaflex.cloud", "wdc": "wdc.alpha3cloud.com", "cai": "cai.cloudadore.com", "gbe": "cloud.mascom.bw", "gbe2": "clouddr.mascom.bw", "mty": "mty.stratospherecloud.com", "pom": "kumulcloud.com.pg"} {
 		c, err := New(location, "fixture-user", "fixture-pass", "fixture-agent")
 		if err != nil {
 			t.Fatal(err)

@@ -2,37 +2,26 @@ package provider
 
 import (
 	"context"
-	"crypto/tls"
 	"io"
-	"net"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestOfflineRemoteSnapshotNativeCreate(t *testing.T) {
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	serveInMemory(t, func(w http.ResponseWriter, req *http.Request) {
 		if req.Method != http.MethodPost || req.URL.Path != "/api/2.0/remotesnapshots/" {
 			t.Fatalf("route %s %s", req.Method, req.URL.Path)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		_, _ = io.WriteString(w, `{"objects":[{"uuid":"fixture","resource_uri":"/api/2.0/remotesnapshots/fixture/","location":"far","status":"creating"}]}`)
-	}))
-	defer server.Close()
-	old := http.DefaultTransport
-	http.DefaultTransport = &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "tcp", server.Listener.Addr().String())
-		},
-	}
-	defer func() { http.DefaultTransport = old }()
+	})
 	native, err := cloudsigmaapi.New("zrh", "fixture", "fixture", "")
 	if err != nil {
 		t.Fatal(err)

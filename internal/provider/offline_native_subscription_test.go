@@ -12,12 +12,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/migration"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/migration"
 )
 
 // In-memory TLS dial seam: no listener/socket or public constructor hook.
@@ -116,13 +116,9 @@ func TestOfflineNativeSubscription(t *testing.T) {
 			ctx := context.Background()
 			calls := 0
 			native := subscriptionFixture(t, tc.code, tc.body, &calls)
-			legacy := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: fixtureRT(func(*http.Request) (*http.Response, error) {
-				t.Error("legacy fallback")
-				return nil, errors.New("unexpected fallback")
-			})}))
 			d := &subscriptionDataSource{}
 			var conf datasource.ConfigureResponse
-			d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authBasic, Native: native, Legacy: legacy}}, &conf)
+			d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authBasic, Native: native}}, &conf)
 			if conf.Diagnostics.HasError() {
 				t.Fatal(conf.Diagnostics)
 			}

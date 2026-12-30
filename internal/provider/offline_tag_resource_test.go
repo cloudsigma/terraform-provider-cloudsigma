@@ -2,11 +2,8 @@ package provider
 
 import (
 	"context"
-	"crypto/tls"
 	"io"
-	"net"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -20,7 +17,7 @@ import (
 // by the passthrough importer: imported ID-only state can be refreshed through
 // the native GET path without invoking the SDK or requiring a create operation.
 func TestOfflineTagResourceImportRead(t *testing.T) {
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	serveInMemory(t, func(w http.ResponseWriter, req *http.Request) {
 		if req.Method != http.MethodGet || req.URL.Path != "/api/2.0/tags/tag-imported/" {
 			t.Fatalf("route=%s %s", req.Method, req.URL.Path)
 		}
@@ -29,17 +26,7 @@ func TestOfflineTagResourceImportRead(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, `{"uuid":"tag-imported","name":"imported","resource_uri":"/api/2.0/tags/tag-imported/"}`)
-	}))
-	defer server.Close()
-
-	old := http.DefaultTransport
-	http.DefaultTransport = &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // synthetic test server only
-		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "tcp", server.Listener.Addr().String())
-		},
-	}
-	defer func() { http.DefaultTransport = old }()
+	})
 
 	native, err := cloudsigmaapi.New("zrh", "fixture", "fixture", "")
 	if err != nil {
@@ -68,21 +55,12 @@ func TestOfflineTagResourceImportRead(t *testing.T) {
 }
 
 func TestOfflineTagResourceImportReadMissingRemovesState(t *testing.T) {
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	serveInMemory(t, func(w http.ResponseWriter, req *http.Request) {
 		if req.Method != http.MethodGet || req.URL.Path != "/api/2.0/tags/missing/" {
 			t.Fatalf("route=%s %s", req.Method, req.URL.Path)
 		}
 		w.WriteHeader(http.StatusNotFound)
-	}))
-	defer server.Close()
-	old := http.DefaultTransport
-	http.DefaultTransport = &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // synthetic test server only
-		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return (&net.Dialer{}).DialContext(ctx, "tcp", server.Listener.Addr().String())
-		},
-	}
-	defer func() { http.DefaultTransport = old }()
+	})
 	native, err := cloudsigmaapi.New("zrh", "fixture", "fixture", "")
 	if err != nil {
 		t.Fatal(err)

@@ -11,11 +11,11 @@ import (
 	"time"
 	"unsafe"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestOfflineBearerNativeSnapshotCreate(t *testing.T) {
@@ -26,33 +26,30 @@ func TestOfflineBearerNativeSnapshotCreate(t *testing.T) {
 		t.Fatal(err)
 	}
 	nativeTransport := fixtureRT(func(req *http.Request) (*http.Response, error) {
-		if req.Method != http.MethodPost || req.URL.Path != "/api/2.0/snapshots/" {
-			t.Fatalf("request=%s %s", req.Method, req.URL)
-		}
 		if req.Header.Get("Authorization") != "Bearer fixture-token" {
 			t.Fatalf("authorization=%q", req.Header.Get("Authorization"))
 		}
-		if err := json.NewDecoder(req.Body).Decode(&requestBody); err != nil {
-			t.Fatal(err)
+		code, body := http.StatusOK, ""
+		switch req.Method + " " + req.URL.Path {
+		case "GET /api/2.0/drives/drive/":
+			body = `{"uuid":"drive","status":"unmounted"}`
+		case "POST /api/2.0/snapshots/":
+			if err := json.NewDecoder(req.Body).Decode(&requestBody); err != nil {
+				t.Fatal(err)
+			}
+			code, body = http.StatusCreated, `{"objects":[{"uuid":"created","drive":{"uuid":"drive"},"name":"requested"}]}`
+		case "GET /api/2.0/snapshots/created/":
+			body = `{"uuid":"created","drive":{"uuid":"drive"},"name":"requested","status":"available","timestamp":"time","resource_uri":"uri"}`
+		default:
+			t.Fatalf("request=%s %s", req.Method, req.URL)
 		}
-		return &http.Response{StatusCode: http.StatusCreated, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"objects":[{"uuid":"created","drive":{"uuid":"drive"},"name":"requested"}]}`)), Request: req}, nil
+		return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
 	})
 	field := reflect.ValueOf(native).Elem().FieldByName("transport")
 	reflect.NewAt(field.Type(), unsafe.Pointer(field.UnsafeAddr())).Elem().Set(reflect.ValueOf(&http.Client{Transport: nativeTransport, Timeout: time.Minute}))
-	legacyTransport := fixtureRT(func(req *http.Request) (*http.Response, error) {
-		if req.Header.Get("Authorization") != "Bearer fixture-token" {
-			t.Fatalf("legacy authorization=%q", req.Header.Get("Authorization"))
-		}
-		body := `{"uuid":"drive","status":"unmounted"}`
-		if strings.Contains(req.URL.Path, "/snapshots/") {
-			body = `{"uuid":"created","drive":{"uuid":"drive"},"name":"requested","status":"available","timestamp":"time","resource_uri":"uri"}`
-		}
-		return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
-	})
-	legacy := cs.NewClient(cs.NewTokenCredentialsProvider("fixture-token"), cs.WithHTTPClient(&http.Client{Transport: legacyTransport}))
 	r := &snapshotResource{}
 	var configured resource.ConfigureResponse
-	r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authToken, Legacy: legacy, Native: native}}, &configured)
+	r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authToken, Native: native}}, &configured)
 	if configured.Diagnostics.HasError() {
 		t.Fatal(configured.Diagnostics)
 	}

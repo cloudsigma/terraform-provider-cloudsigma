@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestDriveClone(t *testing.T) {
@@ -34,12 +32,10 @@ func TestDriveClone(t *testing.T) {
 					return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"objects":[{"uuid":"created","status":"creating"}]}`))}, nil
 				}
 				c := reviewNativeNew(rt)
-				h := &http.Client{Transport: subscriptionOracleRT(rt), Timeout: time.Nanosecond}
+				h := &http.Client{Transport: roundTripFunc(rt), Timeout: time.Nanosecond}
 				c.transport = h
 				got, e := c.CloneDrive(context.Background(), "source", DriveCreateRequest{Media: "disk", Name: "fixture", Size: 1073741824, StorageType: storage})
-				sdk := cs.NewClient(cs.NewTokenCredentialsProvider("synthetic"), cs.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
-				old, _, oe := sdk.Drives.Clone(context.Background(), "source", &cs.DriveCloneRequest{Drive: &cs.Drive{Media: "disk", Name: "fixture", Size: 1073741824, StorageType: storage}})
-				if len(bodies) != 2 || !reflect.DeepEqual(bodies[0], bodies[1]) || h.Timeout != time.Nanosecond {
+				if len(bodies) != 1 || h.Timeout != time.Nanosecond {
 					t.Fatal("wire/timeout", bodies)
 				}
 				fields := map[string]interface{}{"media": "disk", "name": "fixture", "size": float64(1073741824)}
@@ -49,10 +45,10 @@ func TestDriveClone(t *testing.T) {
 				if !reflect.DeepEqual(bodies[0], fields) {
 					t.Fatal("independent writable fields", bodies)
 				}
-				if (e == nil) != (code == 202) || (oe == nil) != (code >= 200 && code < 300) {
-					t.Fatal(e, oe)
+				if (e == nil) != (code == 202) {
+					t.Fatal(e)
 				}
-				if e == nil && (got.UUID != "created" || got.UUID != old.UUID) {
+				if e == nil && got.UUID != "created" {
 					t.Fatal(got)
 				}
 			})

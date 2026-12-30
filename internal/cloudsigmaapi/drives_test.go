@@ -2,15 +2,11 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestDrives(t *testing.T) {
@@ -39,37 +35,17 @@ func TestDrives(t *testing.T) {
 					}
 					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 				})
-				oracle := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(func(r *http.Request) (*http.Response, error) {
-					want := "/api/2.0/drives/selected/"
-					query := ""
-					if !single {
-						want = "/api/2.0/drives/detail/"
-						query = "limit=0&name=A%2CB+%26%2F%3F"
-					}
-					if r.URL.Path != want || r.URL.RawQuery != query {
-						t.Fatal(r.URL)
-					}
-					return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
-				})}))
-				var got, old any
-				var e, oe error
+				var got any
+				var e error
 				if single {
 					got, e = c.Drive(context.Background(), "selected")
-					old, _, oe = oracle.Drives.Get(context.Background(), "selected")
 				} else {
 					got, e = c.Drives(context.Background(), "A,B &/?")
-					old, _, oe = oracle.Drives.List(context.Background(), &cloudsigma.DriveListOptions{ListOptions: cloudsigma.ListOptions{Limit: 0}, Names: []string{"A,B &/?"}})
 				}
-				if (e == nil) != (oe == nil) || calls != 1 {
-					t.Fatalf("native %v oracle %v", e, oe)
+				if calls != 1 {
+					t.Fatal(calls)
 				}
-				if e == nil {
-					a, _ := json.Marshal(got)
-					b, _ := json.Marshal(old)
-					if !reflect.DeepEqual(a, b) {
-						t.Fatalf("%s != %s", a, b)
-					}
-				}
+				expectProjection(t, body, got, e)
 			})
 		}
 	}

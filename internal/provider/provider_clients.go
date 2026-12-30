@@ -1,9 +1,6 @@
 package provider
 
-import (
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
-)
+import "github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 
 type authMode uint8
 
@@ -12,19 +9,8 @@ const (
 	authToken
 )
 
-// ProviderClients holds the explicit migration boundary. Native transport is
-// available for both credential modes; individual provider surfaces opt in by
-// auth mode while they migrate away from the SDK.
+// ProviderClients is the configured API client shared by resources and data sources.
 type ProviderClients struct {
 	Native *cloudsigmaapi.Client
-	Legacy *cloudsigma.Client
 	Auth   authMode
-}
-
-func legacyClient(data interface{}) (*cloudsigma.Client, bool) {
-	c, ok := data.(*ProviderClients)
-	if !ok || c == nil || c.Legacy == nil || (c.Auth != authBasic && c.Auth != authToken) {
-		return nil, false
-	}
-	return c.Legacy, true
 }
