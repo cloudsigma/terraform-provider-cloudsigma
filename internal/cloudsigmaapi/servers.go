@@ -20,6 +20,7 @@ type Server struct {
 	CPUsInsteadOfCores bool                   `json:"cpus_instead_of_cores,omitempty"`
 	Drives             []ServerDrive          `json:"drives,omitempty"`
 	EnableNuma         bool                   `json:"enable_numa,omitempty"`
+	FirmwareType       string                 `json:"firmware_type,omitempty"`
 	EnclavePageCaches  []EnclavePageCache     `json:"epcs,omitempty"`
 	Hypervisor         string                 `json:"hypervisor,omitempty"`
 	Memory             int                    `json:"mem,omitempty"`

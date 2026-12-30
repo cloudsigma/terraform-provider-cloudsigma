@@ -16,6 +16,7 @@ import (
 type ServerUpdateRequest struct {
 	Drives            *[]ServerDriveUpdate `json:"drives,omitempty"`
 	EnclavePageCaches *[]EnclavePageCache  `json:"epcs,omitempty"`
+	FirmwareType      *string              `json:"firmware_type,omitempty"`
 	NICs              *[]ServerNICUpdate   `json:"nics,omitempty"`
 	PublicKeys        *[]UUIDRef           `json:"pubkeys,omitempty"`
 	Tags              *[]UUIDRef           `json:"tags,omitempty"`

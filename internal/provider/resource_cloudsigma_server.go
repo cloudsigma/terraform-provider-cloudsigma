@@ -66,6 +66,7 @@ type serverResourceModel struct {
 	CPU               types.Int64    `tfsdk:"cpu"`
 	Drives            types.List     `tfsdk:"drive"`
 	EnclavePageCaches types.List     `tfsdk:"enclave_page_caches"`
+	FirmwareType      types.String   `tfsdk:"firmware_type"`
 	ID                types.String   `tfsdk:"id"`
 	IPv4Address       types.String   `tfsdk:"ipv4_address"`
 	Memory            types.Int64    `tfsdk:"memory"`
@@ -109,6 +110,11 @@ the server is stopped and then started again. A server that is already stopped s
 				Computed:            true,
 				ElementType:         types.Int64Type,
 				PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
+			},
+			"firmware_type": schema.StringAttribute{
+				MarkdownDescription: "Server firmware. Omit to retain the platform default (BIOS) and avoid changing imported or existing state.",
+				Optional:            true,
+				Validators:          []validator.String{stringvalidator.OneOf("bios", "uefi")},
 			},
 			"id": schema.StringAttribute{
 				MarkdownDescription: "The ID of the server.",
@@ -492,6 +498,7 @@ func (m serverResourceModel) createRequest() cloudsigmaapi.ServerCreateRequest {
 	input := cloudsigmaapi.ServerCreateRequest{
 		CPU:               int(m.CPU.ValueInt64()),
 		EnclavePageCaches: enclaveSizes(m.EnclavePageCaches),
+		FirmwareType:      m.FirmwareType.ValueString(),
 		Memory:            int(m.Memory.ValueInt64()),
 		Name:              m.Name.ValueString(),
 		SMP:               int(m.SMP.ValueInt64()),
@@ -562,6 +569,10 @@ func (m serverResourceModel) changes(state serverResourceModel, server *cloudsig
 		sizes := enclaveSizes(m.EnclavePageCaches)
 		update.EnclavePageCaches, needsStop = &sizes, true
 	}
+	if differs(m.FirmwareType, current.FirmwareType) {
+		firmware := m.FirmwareType.ValueString()
+		update.FirmwareType, needsStop = &firmware, true
+	}
 	if !m.Networks.IsNull() && !m.Networks.IsUnknown() && !sameNetworks(m.Networks, current.Networks) {
 		nics := networkCards(serverNetworks(m.Networks), server.NICs)
 		update.NICs, needsStop = &nics, true
@@ -597,6 +608,9 @@ func (m *serverResourceModel) refresh(server *cloudsigmaapi.Server, drives bool)
 		metadata[key] = types.StringValue(text)
 	}
 	m.CPU = types.Int64Value(int64(server.CPU))
+	if !m.FirmwareType.IsNull() && !m.FirmwareType.IsUnknown() {
+		m.FirmwareType = types.StringValue(server.FirmwareType)
+	}
 	m.IPv4Address = types.StringValue(publicIPv4(server))
 	m.Memory = types.Int64Value(int64(server.Memory))
 	m.Meta = types.MapValueMust(types.StringType, metadata)
@@ -661,6 +675,9 @@ func (m serverResourceModel) applied(server *cloudsigmaapi.Server) (*serverResou
 		return nil, err
 	}
 	state.ID = types.StringValue(server.UUID)
+	if !m.FirmwareType.IsNull() && !m.FirmwareType.IsUnknown() {
+		state.FirmwareType = m.FirmwareType
+	}
 	state.CPU, state.Memory, state.Name, state.VNCPassword = m.CPU, m.Memory, m.Name, m.VNCPassword
 	if !m.EnclavePageCaches.IsUnknown() {
 		state.EnclavePageCaches = m.EnclavePageCaches

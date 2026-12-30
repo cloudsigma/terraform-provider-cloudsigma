@@ -31,6 +31,18 @@ resource "cloudsigma_server" "web" {
 }
 ```
 
+### Using UEFI firmware
+
+```terraform
+resource "cloudsigma_server" "uefi" {
+  cpu           = 2000
+  memory        = 512 * 1024 * 1024
+  name          = "uefi-server"
+  vnc_password  = "replace-me"
+  firmware_type = "uefi"
+}
+```
+
 ### Using additional drives
 
 ```terraform
@@ -109,6 +121,7 @@ resource "cloudsigma_server" "web" {
 
 - `drive` (Block List) Drive attached to the server. The server will boot from the first defined drive in this resource, which get `boot_order = 1`. Removing a block detaches the drive but does not delete it. (see [below for nested schema](#nestedblock--drive))
 - `enclave_page_caches` (List of Number) SGX enclaves defined with its size in bytes. Set it to `[]` to remove them.
+- `firmware_type` (String) Server firmware. Omit to retain the platform default (BIOS) and avoid changing imported or existing state.
 - `meta` (Map of String) The field can be used to store arbitrary information in key-value form. It replaces all metadata on the server. Set it to `{}` to remove all metadata. Use `ssh_keys` instead of an `ssh_public_key` entry.
 - `network` (List of Object) Network interface cards attached to the server, written as `network` blocks. Each has either a `type` (`dhcp` or `static`, which also needs `ipv4_address`) or a `vlan_uuid`. A server created without any gets one that uses `dhcp`. (see [below for nested schema](#nestedatt--network))
 - `smp` (Number) Symmetric Multiprocessing (SMP) i.e. number of CPU cores. Each needs at least 1000 MHz of `cpu`.

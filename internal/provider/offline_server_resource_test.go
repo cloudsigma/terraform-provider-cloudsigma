@@ -213,6 +213,7 @@ func TestOfflineServerResourceCreate(t *testing.T) {
 		api := &serverAPI{t: t, token: token}
 		r, s := api.resource()
 		m := serverModel()
+		m.FirmwareType = types.StringValue("uefi")
 		m.Drives, m.Tags, m.SSHKeys, m.Meta = serverDrives("boot", "data"), driveTags("tag"), driveTags("key"), serverMeta("web")
 		out := resource.CreateResponse{State: tfsdk.State{Schema: s}}
 		r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan{Schema: s, Raw: serverState(t, s, m).Raw}}, &out)
@@ -223,7 +224,7 @@ func TestOfflineServerResourceCreate(t *testing.T) {
 			t.Fatal(api.changes)
 		}
 		nics := []any{map[string]any{"model": "virtio", "ip_v4_conf": map[string]any{"conf": "dhcp"}}}
-		if !reflect.DeepEqual(api.created["nics"], nics) || !reflect.DeepEqual(api.created["tags"], uuids("tag")) ||
+		if api.created["firmware_type"] != "uefi" || !reflect.DeepEqual(api.created["nics"], nics) || !reflect.DeepEqual(api.created["tags"], uuids("tag")) ||
 			!reflect.DeepEqual(api.created["meta"], map[string]any{"role": "web"}) || api.created["pubkeys"].([]any)[0].(map[string]any)["uuid"] != "key" {
 			t.Fatal(api.created)
 		}
@@ -283,6 +284,7 @@ func TestOfflineServerResourceUpdate(t *testing.T) {
 		after   string // power state afterwards; running by default
 	}{
 		{name: "nothing changed"},
+		{name: "explicit UEFI", plan: func(m *serverResourceModel) { m.FirmwareType = types.StringValue("uefi") }, changes: restart, sent: map[string]any{"firmware_type": "uefi"}},
 		{name: "rename preserves unmanaged tags", plan: func(m *serverResourceModel) { m.Name = types.StringValue("new") }, changes: []string{serverPut}, sent: map[string]any{"tags": uuids("tag")}},
 		{name: "metadata keeps the managed key", plan: func(m *serverResourceModel) { m.Meta = serverMeta("db") }, changes: []string{serverPut},
 			sent: map[string]any{"meta": map[string]any{"role": "db", "ssh_public_key": "key text"}, "tags": uuids("tag")}},
@@ -355,7 +357,7 @@ func TestOfflineServerResourceUpdate(t *testing.T) {
 						wantSent[k] = v
 					}
 				}
-				for _, key := range []string{"tags", "meta", "nics", "pubkeys", "epcs", "drives"} {
+				for _, key := range []string{"tags", "meta", "nics", "pubkeys", "epcs", "drives", "firmware_type"} {
 					if !reflect.DeepEqual(api.put[key], wantSent[key]) {
 						t.Fatalf("%s sent %#v", key, api.put[key])
 					}

@@ -46,6 +46,25 @@ resource "cloudsigma_drive" "foobar" {
 }
 ```
 
+### Using library drive route
+
+```terraform
+data "cloudsigma_library_drive" "ubuntu" {
+  filter {
+    name   = "name"
+    values = ["Ubuntu 22.04 LTS"]
+  }
+}
+
+resource "cloudsigma_drive" "library_clone" {
+  media             = "disk"
+  name              = "library-clone"
+  size              = 5 * 1024 * 1024 * 1024
+  clone_drive_id     = data.cloudsigma_library_drive.ubuntu.id
+  clone_from_library = true
+}
+```
+
 ### Using storage type
 
 ```terraform
@@ -83,6 +102,7 @@ resource "cloudsigma_drive" "foobar" {
 ### Optional
 
 - `clone_drive_id` (String) The UUID of the drive that will be cloned.
+- `clone_from_library` (Boolean) Clone `clone_drive_id` from the library drives endpoint instead of the regular drives endpoint. Requires `clone_drive_id`.
 - `storage_type` (String) Drive storage type, cannot be changed after drive creation.
 - `tags` (Set of String) A list of the tags UUIDs to be applied to the drive. Set it to `[]` to remove every tag.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))

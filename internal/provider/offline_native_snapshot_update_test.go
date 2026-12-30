@@ -30,6 +30,7 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 			{"forbidden", http.StatusForbidden, `{}`, false},
 			{"not found", http.StatusNotFound, `{}`, false},
 			{"other identity", http.StatusOK, `{"uuid":"other","drive":{"uuid":"drive"}}`, false},
+			{"mismatched pre-read drive", http.StatusOK, `{"uuid":"prior","drive":{"uuid":"other"}}`, false},
 			{"missing drive", http.StatusOK, `{"uuid":"prior","name":"updated"}`, false},
 			{"malformed", http.StatusOK, `{`, false},
 		} {
@@ -47,7 +48,11 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 						t.Fatalf("request=%s %s", req.Method, req.URL)
 					}
 					if req.Method == http.MethodGet {
-						return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"uuid":"prior","drive":{"uuid":"drive"},"tags":[{"uuid":"tag"}]}`)), Request: req}, nil
+						getBody := `{"uuid":"prior","drive":{"uuid":"drive"},"tags":[{"uuid":"tag","name":"private-label","resource_uri":"/api/2.0/tags/tag/","owner":{"uuid":"owner"}}]}`
+						if tc.name == "mismatched pre-read drive" {
+							getBody = `{"uuid":"prior","drive":{"uuid":"other"},"tags":[{"uuid":"tag"}]}`
+						}
+						return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(getBody)), Request: req}, nil
 					}
 					if req.Method != http.MethodPut {
 						t.Fatalf("request=%s", req.Method)
@@ -81,7 +86,11 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 				out := resource.UpdateResponse{State: state}
 				r.Update(ctx, resource.UpdateRequest{Plan: plan, State: state}, &out)
 				want := map[string]any{"drive": map[string]any{"uuid": "drive"}, "name": "updated", "tags": []any{map[string]any{"uuid": "tag"}}}
-				if calls != 2 || !reflect.DeepEqual(sent, want) {
+				if tc.name == "mismatched pre-read drive" {
+					if calls != 1 || sent != nil {
+						t.Fatalf("mismatched identity was not rejected before PUT: calls=%d payload=%#v", calls, sent)
+					}
+				} else if calls != 2 || !reflect.DeepEqual(sent, want) {
 					t.Fatalf("calls=%d payload=%#v", calls, sent)
 				}
 				if out.Diagnostics.HasError() == tc.ok {

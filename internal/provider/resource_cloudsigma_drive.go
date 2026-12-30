@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -49,18 +50,19 @@ type driveResource struct {
 
 // driveResourceModel maps the drive resource schema data.
 type driveResourceModel struct {
-	CloneDriveID types.String   `tfsdk:"clone_drive_id"`
-	ID           types.String   `tfsdk:"id"`
-	Media        types.String   `tfsdk:"media"`
-	MountedOn    types.List     `tfsdk:"mounted_on"`
-	Name         types.String   `tfsdk:"name"`
-	ResourceURI  types.String   `tfsdk:"resource_uri"`
-	Size         types.Int64    `tfsdk:"size"`
-	Status       types.String   `tfsdk:"status"`
-	StorageType  types.String   `tfsdk:"storage_type"`
-	Tags         types.Set      `tfsdk:"tags"`
-	Timeouts     timeouts.Value `tfsdk:"timeouts"`
-	UUID         types.String   `tfsdk:"uuid"`
+	CloneDriveID     types.String   `tfsdk:"clone_drive_id"`
+	CloneFromLibrary types.Bool     `tfsdk:"clone_from_library"`
+	ID               types.String   `tfsdk:"id"`
+	Media            types.String   `tfsdk:"media"`
+	MountedOn        types.List     `tfsdk:"mounted_on"`
+	Name             types.String   `tfsdk:"name"`
+	ResourceURI      types.String   `tfsdk:"resource_uri"`
+	Size             types.Int64    `tfsdk:"size"`
+	Status           types.String   `tfsdk:"status"`
+	StorageType      types.String   `tfsdk:"storage_type"`
+	Tags             types.Set      `tfsdk:"tags"`
+	Timeouts         timeouts.Value `tfsdk:"timeouts"`
+	UUID             types.String   `tfsdk:"uuid"`
 }
 
 func NewDriveResource() resource.Resource {
@@ -90,6 +92,13 @@ Use "cloudsigma_library_drive" data source to find UUID of the library drive.
 						response.RequiresReplace = request.PlanValue.IsUnknown() || request.PlanValue.ValueString() != request.StateValue.ValueString()
 					}, "Changing the source drive creates a new drive.", "Changing the source drive creates a new drive."),
 				},
+			},
+			"clone_from_library": schema.BoolAttribute{
+				MarkdownDescription: "Clone `clone_drive_id` from the library drives endpoint instead of the regular drives endpoint. Requires `clone_drive_id`.",
+				Optional:            true,
+				PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplaceIf(func(_ context.Context, request planmodifier.BoolRequest, response *boolplanmodifier.RequiresReplaceIfFuncResponse) {
+					response.RequiresReplace = request.PlanValue.IsUnknown() || (!request.StateValue.IsNull() && !request.PlanValue.Equal(request.StateValue))
+				}, "Changing the clone source route creates a new drive.", "Changing the clone source route creates a new drive.")},
 			},
 			"id": schema.StringAttribute{
 				MarkdownDescription: "The ID of the drive.",
@@ -201,6 +210,10 @@ func (r *driveResource) Create(ctx context.Context, request resource.CreateReque
 	if response.Diagnostics.HasError() {
 		return
 	}
+	if !plan.CloneFromLibrary.IsNull() && plan.CloneFromLibrary.ValueBool() && (plan.CloneDriveID.IsNull() || plan.CloneDriveID.ValueString() == "") {
+		response.Diagnostics.AddAttributeError(path.Root("clone_from_library"), "Library source required", "clone_from_library requires clone_drive_id.")
+		return
+	}
 	timeout, diags := plan.Timeouts.Create(ctx, driveDefaultTimeout)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
@@ -219,7 +232,11 @@ func (r *driveResource) Create(ctx context.Context, request resource.CreateReque
 	var created *cloudsigmaapi.Drive
 	var err error
 	if source := plan.CloneDriveID.ValueString(); source != "" {
-		created, err = r.native.CloneDrive(ctx, source, input)
+		if !plan.CloneFromLibrary.IsNull() && plan.CloneFromLibrary.ValueBool() {
+			created, err = r.native.CloneLibraryDrive(ctx, source, input)
+		} else {
+			created, err = r.native.CloneDrive(ctx, source, input)
+		}
 	} else {
 		created, err = r.native.CreateDrive(ctx, input)
 	}

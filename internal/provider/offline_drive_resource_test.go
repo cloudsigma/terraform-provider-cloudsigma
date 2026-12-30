@@ -36,6 +36,7 @@ type driveAPI struct {
 	ignoreSize bool
 	onPut      func()
 	changes    []string
+	cloneRoute string
 	created    map[string]any
 	put        map[string]any
 }
@@ -69,7 +70,8 @@ func (a *driveAPI) RoundTrip(req *http.Request) (*http.Response, error) {
 		return reply(http.StatusAccepted, map[string]any{"action": action, "result": "success", "uuid": "operation"})
 	}
 	switch req.Method + " " + route {
-	case "POST drives/", "POST drives/source/action/?do=clone":
+	case "POST drives/", "POST drives/source/action/?do=clone", "POST libdrives/source/action/?do=clone":
+		a.cloneRoute = route
 		var body map[string]any
 		_ = json.NewDecoder(req.Body).Decode(&body)
 		code := http.StatusAccepted
@@ -170,13 +172,16 @@ func readDrive(t *testing.T, state tfsdk.State) driveResourceModel {
 
 func TestOfflineDriveResourceCreate(t *testing.T) {
 	for _, token := range []string{"", "fixture-token"} {
-		for _, source := range []string{"", "source"} {
+		for _, source := range []string{"", "source", "library"} {
 			api := &driveAPI{t: t, token: token}
 			r, s := api.resource()
 			m := driveModel()
 			m.Tags = driveTags("tag")
 			if source != "" {
-				m.CloneDriveID = types.StringValue(source)
+				m.CloneDriveID = types.StringValue("source")
+			}
+			if source == "library" {
+				m.CloneFromLibrary = types.BoolValue(true)
 			}
 			out := resource.CreateResponse{State: tfsdk.State{Schema: s}}
 			r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan{Schema: s, Raw: driveState(t, s, m).Raw}}, &out)
@@ -184,8 +189,10 @@ func TestOfflineDriveResourceCreate(t *testing.T) {
 				t.Fatal(out.Diagnostics)
 			}
 			first := "POST drives/"
-			if source != "" {
+			if source == "source" {
 				first = "POST drives/source/action/?do=clone"
+			} else if source == "library" {
+				first = "POST libdrives/source/action/?do=clone"
 			}
 			if want := []string{first, "PUT drives/drive/"}; !reflect.DeepEqual(api.changes, want) {
 				t.Fatal(api.changes)
