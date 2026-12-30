@@ -27,43 +27,29 @@ resource "cloudsigma_drive" "foobar" {
 }
 ```
 
-### Using library drive
+### Cloning a library drive
 
 ```terraform
-data "cloudsigma_library_drive" "ubuntu" {
-  filter {
-    name   = "name"
-    values = ["Ubuntu 22.04 LTS"]
-  }
+variable "library_drive_uuid" {
+  type = string
+}
+
+data "cloudsigma_library_drive" "source" {
+  uuid = var.library_drive_uuid
 }
 
 resource "cloudsigma_drive" "foobar" {
-  media = "disk"
-  name  = "foobar"
-  size  = 5 * 1024 * 1024 * 1024 # 5GB
-
-  clone_drive_id = data.cloudsigma_library_drive.ubuntu.id
-}
-```
-
-### Using library drive route
-
-```terraform
-data "cloudsigma_library_drive" "ubuntu" {
-  filter {
-    name   = "name"
-    values = ["Ubuntu 22.04 LTS"]
-  }
-}
-
-resource "cloudsigma_drive" "library_clone" {
-  media             = "disk"
-  name              = "library-clone"
-  size              = 5 * 1024 * 1024 * 1024
-  clone_drive_id     = data.cloudsigma_library_drive.ubuntu.id
+  media              = "disk"
+  name               = "library-clone"
+  size               = max(data.cloudsigma_library_drive.source.size, 20 * 1024 * 1024 * 1024)
+  clone_drive_id     = data.cloudsigma_library_drive.source.id
   clone_from_library = true
 }
 ```
+
+For an existing private drive, omit `clone_from_library` and provide the source
+drive UUID in `clone_drive_id`. Changing the source or switching between the
+library and private routes replaces the drive. Back up any data first.
 
 ### Using storage type
 

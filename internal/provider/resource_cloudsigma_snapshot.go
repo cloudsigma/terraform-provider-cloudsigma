@@ -286,8 +286,8 @@ func (r *snapshotResource) Update(ctx context.Context, request resource.UpdateRe
 		response.Diagnostics.AddError("Unable to get snapshot before update", err.Error())
 		return
 	}
-	if current.Drive == nil || current.Drive.UUID != data.Drive.ValueString() || !snapshotTagUUIDsValid(current.Tags) {
-		response.Diagnostics.AddError("Unable to update snapshot", "Snapshot response has a missing or mismatched drive identity, or invalid tag identity.")
+	if current.UUID != data.ID.ValueString() || current.Drive == nil || current.Drive.UUID != data.Drive.ValueString() || !snapshotTagUUIDsValid(current.Tags) {
+		response.Diagnostics.AddError("Unable to update snapshot", "Snapshot response has a missing or mismatched snapshot, drive or tag identity.")
 		return
 	}
 	tags := make([]cloudsigmaapi.Tag, 0, len(current.Tags))

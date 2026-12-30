@@ -112,7 +112,7 @@ the server is stopped and then started again. A server that is already stopped s
 				PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 			},
 			"firmware_type": schema.StringAttribute{
-				MarkdownDescription: "Server firmware. Omit to retain the platform default (BIOS) and avoid changing imported or existing state.",
+				MarkdownDescription: "Server firmware (`bios` or `uefi`). Omit to use the platform default at creation and leave firmware unmanaged thereafter.",
 				Optional:            true,
 				Validators:          []validator.String{stringvalidator.OneOf("bios", "uefi")},
 			},
@@ -276,7 +276,7 @@ func (r *serverResource) ModifyPlan(ctx context.Context, request resource.Modify
 		plan.Networks = state.Networks
 	}
 	// The address can only change when the server is restarted.
-	if plan.CPU.Equal(state.CPU) && plan.Memory.Equal(state.Memory) && plan.SMP.Equal(state.SMP) &&
+	if plan.CPU.Equal(state.CPU) && plan.Memory.Equal(state.Memory) && plan.SMP.Equal(state.SMP) && plan.FirmwareType.Equal(state.FirmwareType) &&
 		plan.VNCPassword.Equal(state.VNCPassword) && plan.Drives.Equal(state.Drives) && plan.Networks.Equal(state.Networks) &&
 		plan.SSHKeys.Equal(state.SSHKeys) && plan.EnclavePageCaches.Equal(state.EnclavePageCaches) {
 		plan.IPv4Address = state.IPv4Address
@@ -543,8 +543,8 @@ func (m serverResourceModel) requiredFields() cloudsigmaapi.ServerUpdateRequest 
 	return update
 }
 
-// changes compares the plan with the server as it is now. Fields that are not
-// changing are left out of the request, which leaves them as they are.
+// changes compares the plan with a fresh server read. Tags must be sent on
+// every PUT even if only an unrelated field changed.
 func (m serverResourceModel) changes(state serverResourceModel, server *cloudsigmaapi.Server) (update cloudsigmaapi.ServerUpdateRequest, changed, needsStop bool, err error) {
 	current := state
 	if err = current.refresh(server, true); err != nil {
@@ -569,7 +569,7 @@ func (m serverResourceModel) changes(state serverResourceModel, server *cloudsig
 		sizes := enclaveSizes(m.EnclavePageCaches)
 		update.EnclavePageCaches, needsStop = &sizes, true
 	}
-	if differs(m.FirmwareType, current.FirmwareType) {
+	if !m.FirmwareType.IsNull() && !m.FirmwareType.IsUnknown() && m.FirmwareType.ValueString() != server.FirmwareType {
 		firmware := m.FirmwareType.ValueString()
 		update.FirmwareType, needsStop = &firmware, true
 	}

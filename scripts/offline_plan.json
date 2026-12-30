@@ -164,7 +164,7 @@
       "TestWaitSnapshotAvailableRejectsInvalidAndPropagatesFailures",
       "TestWaitSnapshotAvailableRejectsTerminalAndUnknownStatuses"
     ],
-    "total": 920
+    "total": 940
   },
   {
     "package": "internal/provider",
@@ -275,7 +275,7 @@
       "TestOfflineVirtualRoutersDataSource",
       "TestProviderUserAgent"
     ],
-    "total": 604
+    "total": 609
   },
   {
     "package": "internal/provider",

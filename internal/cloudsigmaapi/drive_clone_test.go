@@ -16,7 +16,7 @@ func TestDriveClone(t *testing.T) {
 	for _, source := range []string{"drives", "libdrives"} {
 		for _, storage := range []string{"", "nvme"} {
 			for _, code := range []int{200, 201, 202, 204, 301, 401, 404, 409, 429, 500} {
-				t.Run(fmt.Sprintf("%s/%d", storage, code), func(t *testing.T) {
+				t.Run(fmt.Sprintf("%s/%s/%d", source, storage, code), func(t *testing.T) {
 					var bodies []map[string]interface{}
 					rt := func(r *http.Request) (*http.Response, error) {
 						if r.Method != "POST" || r.URL.RequestURI() != "/api/2.0/"+source+"/source/action/?do=clone" {

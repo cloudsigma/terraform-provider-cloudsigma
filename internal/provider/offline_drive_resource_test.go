@@ -115,7 +115,7 @@ func (a *driveAPI) RoundTrip(req *http.Request) (*http.Response, error) {
 func newDriveAPI(t *testing.T) *driveAPI {
 	return &driveAPI{t: t, servers: map[string]string{"web": "running", "db": "stopped"}, drive: map[string]any{
 		"uuid": "drive", "name": "name", "media": "disk", "size": driveGiB, "status": "mounted", "storage_type": "dssd", "resource_uri": "uri",
-		"meta": map[string]any{"note": "keep"}, "tags": []any{map[string]any{"uuid": "tag"}},
+		"meta": map[string]any{"note": "keep"}, "tags": []any{map[string]any{"uuid": "tag", "name": "not-writable", "resource_uri": "/api/2.0/tags/tag/"}},
 		"mounted_on": []any{map[string]any{"uuid": "web", "resource_uri": "/web/"}, map[string]any{"uuid": "db", "resource_uri": "/db/"}},
 	}}
 }

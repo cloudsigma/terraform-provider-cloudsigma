@@ -97,7 +97,7 @@ Use "cloudsigma_library_drive" data source to find UUID of the library drive.
 				MarkdownDescription: "Clone `clone_drive_id` from the library drives endpoint instead of the regular drives endpoint. Requires `clone_drive_id`.",
 				Optional:            true,
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.RequiresReplaceIf(func(_ context.Context, request planmodifier.BoolRequest, response *boolplanmodifier.RequiresReplaceIfFuncResponse) {
-					response.RequiresReplace = request.PlanValue.IsUnknown() || (!request.StateValue.IsNull() && !request.PlanValue.Equal(request.StateValue))
+					response.RequiresReplace = request.PlanValue.IsUnknown() || request.PlanValue.ValueBool() != request.StateValue.ValueBool()
 				}, "Changing the clone source route creates a new drive.", "Changing the clone source route creates a new drive.")},
 			},
 			"id": schema.StringAttribute{
@@ -174,6 +174,15 @@ func (r *driveResource) Configure(_ context.Context, request resource.ConfigureR
 	r.native = clients.Native
 }
 
+// ValidateConfig checks the source before a create or replacement is planned.
+func (r *driveResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var config driveResourceModel
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	if !resp.Diagnostics.HasError() && config.CloneFromLibrary.ValueBool() && !config.CloneDriveID.IsUnknown() && config.CloneDriveID.ValueString() == "" {
+		resp.Diagnostics.AddAttributeError(path.Root("clone_from_library"), "Library source required", "clone_from_library requires clone_drive_id.")
+	}
+}
+
 // ModifyPlan refuses in-place changes that the API cannot make.
 func (r *driveResource) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {
 	if request.State.Raw.IsNull() || request.Plan.Raw.IsNull() {
@@ -185,7 +194,8 @@ func (r *driveResource) ModifyPlan(ctx context.Context, request resource.ModifyP
 	if response.Diagnostics.HasError() {
 		return
 	}
-	if plan.CloneDriveID.IsUnknown() || plan.CloneDriveID.ValueString() != state.CloneDriveID.ValueString() {
+	if plan.CloneDriveID.IsUnknown() || plan.CloneDriveID.ValueString() != state.CloneDriveID.ValueString() ||
+		plan.CloneFromLibrary.IsUnknown() || plan.CloneFromLibrary.ValueBool() != state.CloneFromLibrary.ValueBool() {
 		return // a new drive replaces this one
 	}
 	if !plan.Size.IsUnknown() && plan.Size.ValueInt64() < state.Size.ValueInt64() {
@@ -429,6 +439,10 @@ func (r *driveResource) ImportState(ctx context.Context, request resource.Import
 // existingDriveDefinition carries over the writable fields this resource does not
 // manage. The API clears tags when they are omitted, so preserve their UUIDs.
 func existingDriveDefinition(drive *cloudsigmaapi.Drive) cloudsigmaapi.DriveUpdateRequest {
+	tags := make([]cloudsigmaapi.Tag, len(drive.Tags))
+	for i, tag := range drive.Tags {
+		tags[i] = cloudsigmaapi.Tag{UUID: tag.UUID}
+	}
 	return cloudsigmaapi.DriveUpdateRequest{
 		AllowMultimount: &drive.AllowMultimount,
 		Media:           drive.Media,
@@ -436,7 +450,7 @@ func existingDriveDefinition(drive *cloudsigmaapi.Drive) cloudsigmaapi.DriveUpda
 		Name:            drive.Name,
 		Size:            drive.Size,
 		StorageType:     drive.StorageType,
-		Tags:            append([]cloudsigmaapi.Tag(nil), drive.Tags...),
+		Tags:            tags,
 	}
 }
 

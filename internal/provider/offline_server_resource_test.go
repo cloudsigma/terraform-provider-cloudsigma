@@ -232,7 +232,7 @@ func TestOfflineServerResourceCreate(t *testing.T) {
 			map[string]any{"boot_order": float64(1), "dev_channel": "0:1", "device": "virtio", "drive": map[string]any{"uuid": "boot"}},
 			map[string]any{"boot_order": float64(2), "dev_channel": "0:2", "device": "virtio", "drive": map[string]any{"uuid": "data"}},
 		}
-		if !reflect.DeepEqual(api.put["drives"], drives) {
+		if !reflect.DeepEqual(api.put["drives"], drives) || !reflect.DeepEqual(api.put["tags"], uuids("tag")) {
 			t.Fatal(api.put)
 		}
 		got := readServer(t, out.State)

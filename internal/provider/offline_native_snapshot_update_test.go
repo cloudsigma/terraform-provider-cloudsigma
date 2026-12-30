@@ -31,6 +31,7 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 			{"not found", http.StatusNotFound, `{}`, false},
 			{"other identity", http.StatusOK, `{"uuid":"other","drive":{"uuid":"drive"}}`, false},
 			{"mismatched pre-read drive", http.StatusOK, `{"uuid":"prior","drive":{"uuid":"other"}}`, false},
+			{"mismatched pre-read snapshot", http.StatusOK, updated, false},
 			{"missing drive", http.StatusOK, `{"uuid":"prior","name":"updated"}`, false},
 			{"malformed", http.StatusOK, `{`, false},
 		} {
@@ -51,6 +52,9 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 						getBody := `{"uuid":"prior","drive":{"uuid":"drive"},"tags":[{"uuid":"tag","name":"private-label","resource_uri":"/api/2.0/tags/tag/","owner":{"uuid":"owner"}}]}`
 						if tc.name == "mismatched pre-read drive" {
 							getBody = `{"uuid":"prior","drive":{"uuid":"other"},"tags":[{"uuid":"tag"}]}`
+						}
+						if tc.name == "mismatched pre-read snapshot" {
+							getBody = `{"uuid":"other","drive":{"uuid":"drive"},"tags":[{"uuid":"tag"}]}`
 						}
 						return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(getBody)), Request: req}, nil
 					}
@@ -86,7 +90,7 @@ func TestOfflineNativeSnapshotUpdate(t *testing.T) {
 				out := resource.UpdateResponse{State: state}
 				r.Update(ctx, resource.UpdateRequest{Plan: plan, State: state}, &out)
 				want := map[string]any{"drive": map[string]any{"uuid": "drive"}, "name": "updated", "tags": []any{map[string]any{"uuid": "tag"}}}
-				if tc.name == "mismatched pre-read drive" {
+				if strings.HasPrefix(tc.name, "mismatched pre-read ") {
 					if calls != 1 || sent != nil {
 						t.Fatalf("mismatched identity was not rejected before PUT: calls=%d payload=%#v", calls, sent)
 					}
