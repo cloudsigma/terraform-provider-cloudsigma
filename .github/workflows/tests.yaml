@@ -77,6 +77,14 @@ jobs:
       - name: Run unit tests
         run: python3 scripts/offline.py
 
+      - name: Run focused usage and location-fixture regressions offline
+        env:
+          TF_ACC: ""
+          CLOUDSIGMA_USERNAME: ""
+          CLOUDSIGMA_PASSWORD: ""
+          CLOUDSIGMA_TOKEN: ""
+        run: go test -count=1 ./internal/cloudsigmaapi ./internal/provider -run '^(TestUsagePollTimeAPIFilterQuery|TestUsageAndBalanceNativeReads|TestOfflineUsageDataSources|TestAcceptanceLocationFixture)$'
+
   acceptance-tests:
     # Fail closed until admission and durable receipt integration is reviewed.
     if: ${{ false }}

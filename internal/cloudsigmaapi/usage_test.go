@@ -10,7 +10,7 @@ import (
 
 func TestUsageAndBalanceNativeReads(t *testing.T) {
 	c := remoteSnapshotClient(func(req *http.Request) (*http.Response, error) {
-		if req.Method != http.MethodGet || req.URL.Path != "/api/2.0/usage/" || req.URL.Query().Get("poll_time_gt") != "2024-04-01" || req.URL.Query().Get("poll_time_lt") != "2024-04-02" || req.URL.Query().Get("limit") != "1500" {
+		if req.Method != http.MethodGet || req.URL.Path != "/api/2.0/usage/" || req.URL.Query().Get("poll_time__gt") != "2024-04-01" || req.URL.Query().Get("poll_time__lt") != "2024-04-02" || req.URL.Query().Get("limit") != "1500" {
 			t.Fatalf("usage request=%s %s", req.Method, req.URL.String())
 		}
 		return remoteSnapshotResponse(http.StatusOK, `{"meta":{"limit":1500,"offset":0,"total_count":1},"objects":[{"amount":"6000","resource":"intel_cpu"}]}`), nil

@@ -56,6 +56,8 @@ For either installation method, documentation about the provider specific config
 
 In order to test the provider, you can run `make test`.
 
+The positive location data-source acceptance test uses Zurich (`ZRH`) by default. To select a different location for an explicitly configured acceptance environment, set `CLOUDSIGMA_LOCATION_FIXTURE` to its location code. The value must be a valid CloudSigma location ID (1–8 ASCII letters or digits); the legacy upgrade test intentionally remains pinned to `ZRH`.
+
 *Note:* Make sure no `CLOUDSIGMA_USERNAME` and `CLOUDSIGMA_PASSWORD` variables are set.
 
 ```sh

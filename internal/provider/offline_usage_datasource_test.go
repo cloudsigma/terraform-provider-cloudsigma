@@ -22,7 +22,7 @@ func TestOfflineUsageDataSources(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch req.URL.Path {
 		case "/api/2.0/usage/":
-			if req.URL.Query().Get("poll_time_gt") != "2024-04-01" || req.URL.Query().Get("poll_time_lt") != "2024-04-02" || req.URL.Query().Get("limit") != "1500" {
+			if req.URL.Query().Get("poll_time__gt") != "2024-04-01" || req.URL.Query().Get("poll_time__lt") != "2024-04-02" || req.URL.Query().Get("limit") != "1500" {
 				t.Fatalf("usage query=%s", req.URL.RawQuery)
 			}
 			_, _ = io.WriteString(w, `{"meta":{"total_count":1},"objects":[{"resource":"intel_cpu"}]}`)
