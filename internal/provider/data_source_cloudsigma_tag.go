@@ -227,5 +227,5 @@ func (d *tagDataSource) Read(ctx context.Context, request datasource.ReadRequest
 
 // Tag reads are native for both authentication modes.
 func (d *tagDataSource) tags(ctx context.Context) ([]cloudsigmaapi.Tag, error) {
-	return d.clients.Native.Tags(ctx)
+	return d.clients.Native.AllTags(ctx)
 }
