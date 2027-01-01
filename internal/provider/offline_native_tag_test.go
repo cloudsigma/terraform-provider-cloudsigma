@@ -3,8 +3,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"io"
-	"net/http"
 	"strings"
 	"testing"
 
@@ -12,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/migration"
 )
@@ -67,23 +64,13 @@ func TestOfflineNativeTag(t *testing.T) {
 					}
 				}
 				native := libraryFixture(t, tc.code, tc.body, &calls, path, query, token)
-				legacy := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: fixtureRT(func(r *http.Request) (*http.Response, error) {
-					if !token && path == "/api/2.0/tags/" {
-						t.Fatal("fallback")
-					}
-					calls++
-					if r.URL.Path != path || r.URL.RawQuery != query {
-						t.Fatal(r.URL)
-					}
-					return &http.Response{StatusCode: tc.code, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
-				})}))
 				auth := authBasic
 				if token {
 					auth = authToken
 				}
 				d := &tagDataSource{}
 				var conf datasource.ConfigureResponse
-				d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: auth, Native: native, Legacy: legacy}}, &conf)
+				d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: auth, Native: native}}, &conf)
 				if conf.Diagnostics.HasError() {
 					t.Fatal(conf.Diagnostics)
 				}
@@ -156,7 +143,7 @@ func TestOfflineTokenTagListCancelPreservesState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := &tagDataSource{clients: &ProviderClients{Auth: authToken, Native: native, Legacy: cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture-token"))}}
+	d := &tagDataSource{clients: &ProviderClients{Auth: authToken, Native: native}}
 	var schema datasource.SchemaResponse
 	d.Schema(ctx, datasource.SchemaRequest{}, &schema)
 	state := tfsdk.State{Schema: schema.Schema}
@@ -174,9 +161,8 @@ func TestOfflineTokenTagListCancelPreservesState(t *testing.T) {
 func TestOfflineNativeTagConfigure(t *testing.T) {
 	ctx := context.Background()
 	native, _ := cloudsigmaapi.New("zrh", "fixture", "fixture", "")
-	legacy := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"))
-	good := &ProviderClients{Auth: authBasic, Native: native, Legacy: legacy}
-	inputs := []any{nil, "wrong", (*ProviderClients)(nil), &ProviderClients{Auth: authBasic, Native: native}, &ProviderClients{Auth: authBasic, Legacy: legacy}, &ProviderClients{Auth: authToken}, &ProviderClients{Auth: 0, Native: native, Legacy: legacy}}
+	good := &ProviderClients{Auth: authBasic, Native: native}
+	inputs := []any{nil, "wrong", (*ProviderClients)(nil), &ProviderClients{Auth: authBasic, Native: native}, &ProviderClients{Auth: authBasic}, &ProviderClients{Auth: authToken}, &ProviderClients{Auth: 0, Native: native}}
 	for i, input := range inputs {
 		d := &tagDataSource{clients: good}
 		var response datasource.ConfigureResponse

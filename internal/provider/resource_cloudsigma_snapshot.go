@@ -15,11 +15,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/drive"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/snapshot"
 )
+
+var snapshotTagUUIDPattern = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
 
 var (
 	_ resource.Resource                = (*snapshotResource)(nil)
@@ -27,11 +26,18 @@ var (
 	_ resource.ResourceWithImportState = (*snapshotResource)(nil)
 )
 
+func snapshotTagUUIDsValid(tags []cloudsigmaapi.Tag) bool {
+	for _, tag := range tags {
+		if !snapshotTagUUIDPattern.MatchString(tag.UUID) {
+			return false
+		}
+	}
+	return true
+}
+
 // snapshotResource is the snapshot resource implementation.
 type snapshotResource struct {
-	client       *cloudsigma.Client
-	native       *cloudsigmaapi.Client
-	nativeCreate *cloudsigmaapi.Client
+	native *cloudsigmaapi.Client
 }
 
 // snapshotResourceModel maps the snapshot resource schema data.
@@ -113,15 +119,13 @@ which makes it possible to restore an older version of a VM image.
 }
 
 func (r *snapshotResource) Configure(_ context.Context, request resource.ConfigureRequest, response *resource.ConfigureResponse) {
-	r.client = nil
 	r.native = nil
-	r.nativeCreate = nil
 	if request.ProviderData == nil {
 		return
 	}
 
-	client, ok := legacyClient(request.ProviderData)
-	if !ok {
+	clients, ok := request.ProviderData.(*ProviderClients)
+	if !ok || clients == nil || clients.Native == nil || (clients.Auth != authBasic && clients.Auth != authToken) {
 		response.Diagnostics.AddError(
 			"Unconfigured CloudSigma client",
 			"Please report this issue to the provider developers.",
@@ -129,26 +133,14 @@ func (r *snapshotResource) Configure(_ context.Context, request resource.Configu
 		return
 	}
 
-	r.client = client
-	clients := request.ProviderData.(*ProviderClients)
-	if clients.Auth == authBasic {
-		r.native = clients.Native
-	}
-	// Native snapshot creation supports both Basic and bearer authentication.
-	// Keep update, read, delete and waiter dispatch on their existing paths.
-	r.nativeCreate = clients.Native
-}
-
-func (r *snapshotResource) snapshotCreateClient() *cloudsigmaapi.Client {
-	if r.nativeCreate != nil {
-		return r.nativeCreate
-	}
-	// Preserve direct test seams and pre-migration callers that populate only
-	// the existing native field.
-	return r.native
+	r.native = clients.Native
 }
 
 func (r *snapshotResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
+	if r.native == nil {
+		response.Diagnostics.AddError("Unconfigured CloudSigma client", "Please report this issue to the provider developers.")
+		return
+	}
 	var data snapshotResourceModel
 
 	// read plan data into the model
@@ -160,8 +152,7 @@ func (r *snapshotResource) Create(ctx context.Context, request resource.CreateRe
 
 	tflog.Info(ctx, "Checking for drive to be mounted or unmounted")
 	driveUUID := data.Drive.ValueString()
-	err := drive.WaitDriveStatusMountedOrUnmounted(ctx, r.client, driveUUID, r.native)
-	if err != nil {
+	if _, err := r.native.WaitDriveMountedOrUnmounted(ctx, driveUUID, 0, 0); err != nil {
 		response.Diagnostics.AddError(
 			"Invalid drive status",
 			fmt.Sprintf("Drive status must be 'mounted' or 'unmounted': %v", err),
@@ -170,45 +161,24 @@ func (r *snapshotResource) Create(ctx context.Context, request resource.CreateRe
 	}
 
 	tflog.Trace(ctx, "Creating snapshot")
-	var snap *cloudsigma.Snapshot
-	if native := r.snapshotCreateClient(); native != nil {
-		created, nativeErr := native.CreateSnapshot(ctx, cloudsigmaapi.SnapshotCreateRequest{
-			Drive: cloudsigmaapi.SnapshotDriveRef{UUID: driveUUID},
-			Name:  data.Name.ValueString(),
-		})
-		if nativeErr != nil {
-			response.Diagnostics.AddError("Unable to create snapshot", nativeErr.Error())
-			return
-		}
-		if created == nil || !regexp.MustCompile(`^[a-zA-Z0-9-]+$`).MatchString(created.UUID) {
-			response.Diagnostics.AddError("Unable to create snapshot", "Snapshot acknowledgement is missing a usable identity.")
-			return
-		}
-		snap = &cloudsigma.Snapshot{UUID: created.UUID, Drive: &cloudsigma.Drive{UUID: driveUUID}, Name: data.Name.ValueString()}
-	} else {
-		createRequest := &cloudsigma.SnapshotCreateRequest{
-			Snapshots: []cloudsigma.Snapshot{{
-				Drive: &cloudsigma.Drive{UUID: driveUUID},
-				Name:  data.Name.ValueString(),
-			}},
-		}
-		snapshots, _, legacyErr := r.client.Snapshots.Create(ctx, createRequest)
-		if legacyErr != nil {
-			response.Diagnostics.AddError("Unable to create snapshot", legacyErr.Error())
-			return
-		}
-		// A successful POST without a usable identity cannot establish ownership.
-		if len(snapshots) == 0 || !regexp.MustCompile(`^[a-zA-Z0-9-]+$`).MatchString(snapshots[0].UUID) {
-			response.Diagnostics.AddError("Unable to create snapshot", "Snapshot acknowledgement is missing a usable identity.")
-			return
-		}
-		snap = &snapshots[0]
+	created, err := r.native.CreateSnapshot(ctx, cloudsigmaapi.SnapshotCreateRequest{
+		Drive: cloudsigmaapi.SnapshotDriveRef{UUID: driveUUID},
+		Name:  data.Name.ValueString(),
+	})
+	if err != nil {
+		response.Diagnostics.AddError("Unable to create snapshot", err.Error())
+		return
+	}
+	// A successful POST without a usable identity cannot establish ownership.
+	if created == nil || !regexp.MustCompile(`^[a-zA-Z0-9-]+$`).MatchString(created.UUID) {
+		response.Diagnostics.AddError("Unable to create snapshot", "Snapshot acknowledgement is missing a usable identity.")
+		return
 	}
 	// Preserve only acknowledged identity and known plan inputs before any
 	// fallible read. Null computed fields deliberately assert no server values.
 	// State.Set is local and remains usable when the caller is cancelled.
-	data.ID = types.StringValue(snap.UUID)
-	data.UUID = types.StringValue(snap.UUID)
+	data.ID = types.StringValue(created.UUID)
+	data.UUID = types.StringValue(created.UUID)
 	data.ResourceURI = types.StringNull()
 	data.Status = types.StringNull()
 	data.Timestamp = types.StringNull()
@@ -219,12 +189,7 @@ func (r *snapshotResource) Create(ctx context.Context, request resource.CreateRe
 	tflog.Trace(ctx, "Created snapshot")
 
 	tflog.Info(ctx, "Waiting for snapshot to be available")
-	if r.native != nil {
-		_, err = r.native.WaitSnapshotAvailable(ctx, snap.UUID, 0, 0)
-	} else {
-		err = snapshot.WaitSnapshotStatusAvailable(ctx, r.client, snap.UUID)
-	}
-	if err != nil {
+	if _, err := r.native.WaitSnapshotAvailable(ctx, created.UUID, 0, 0); err != nil {
 		response.Diagnostics.AddError(
 			"Invalid snapshot status",
 			fmt.Sprintf("Snapshot status must be 'available': %v", err.Error()),
@@ -232,22 +197,13 @@ func (r *snapshotResource) Create(ctx context.Context, request resource.CreateRe
 		return
 	}
 
-	if r.native != nil {
-		var read *cloudsigmaapi.Snapshot
-		read, err = r.native.SnapshotWithCallerContext(ctx, snap.UUID)
-		if err == nil {
-			if read.Drive == nil {
-				response.Diagnostics.AddError("Unable to create snapshot", "Snapshot response is missing its drive.")
-				return
-			}
-			// This projection feeds state only, never a mutation payload.
-			snap = &cloudsigma.Snapshot{Drive: &cloudsigma.Drive{UUID: read.Drive.UUID}, Name: read.Name, UUID: read.UUID, ResourceURI: read.ResourceURI, Status: read.Status, Timestamp: read.Timestamp}
-		}
-	} else {
-		snap, _, err = r.client.Snapshots.Get(ctx, snap.UUID)
-	}
+	snap, err := r.native.SnapshotWithCallerContext(ctx, created.UUID)
 	if err != nil {
 		response.Diagnostics.AddError("Unable to create snapshot", err.Error())
+		return
+	}
+	if snap.Drive == nil {
+		response.Diagnostics.AddError("Unable to create snapshot", "Snapshot response is missing its drive.")
 		return
 	}
 
@@ -265,7 +221,7 @@ func (r *snapshotResource) Create(ctx context.Context, request resource.CreateRe
 }
 
 func (r *snapshotResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
-	if r.client == nil {
+	if r.native == nil {
 		response.Diagnostics.AddError("Unconfigured CloudSigma client", "Please report this issue to the provider developers.")
 		return
 	}
@@ -278,41 +234,20 @@ func (r *snapshotResource) Read(ctx context.Context, request resource.ReadReques
 		return
 	}
 
-	if r.native != nil {
-		snap, err := r.native.Snapshot(ctx, data.ID.ValueString())
-		if err != nil {
-			var failure *cloudsigmaapi.Error
-			if errors.As(err, &failure) && failure.Status == http.StatusNotFound {
-				response.State.RemoveResource(ctx)
-				return
-			}
-			response.Diagnostics.AddError("Unable to get snapshot", err.Error())
-			return
-		}
-		if snap.Drive == nil {
-			response.Diagnostics.AddError("Unable to get snapshot", "Snapshot response is missing its drive.")
-			return
-		}
-		data.Drive = types.StringValue(snap.Drive.UUID)
-		data.Name = types.StringValue(snap.Name)
-		data.ID = types.StringValue(snap.UUID)
-		data.ResourceURI = types.StringValue(snap.ResourceURI)
-		data.Status = types.StringValue(snap.Status)
-		data.Timestamp = types.StringValue(snap.Timestamp)
-		data.UUID = types.StringValue(snap.UUID)
-		response.Diagnostics.Append(response.State.Set(ctx, &data)...)
-		return
-	}
-	snapshotUUID := data.ID.ValueString()
 	tflog.Trace(ctx, "Getting snapshot")
-	snap, resp, err := r.client.Snapshots.Get(ctx, snapshotUUID)
+	snap, err := r.native.Snapshot(ctx, data.ID.ValueString())
 	if err != nil {
-		if resp != nil && resp.StatusCode == http.StatusNotFound {
-			// if the tag is somehow already destroyed, mark as successfully gone
+		var failure *cloudsigmaapi.Error
+		if errors.As(err, &failure) && failure.Status == http.StatusNotFound {
+			// if the snapshot is somehow already destroyed, mark as successfully gone
 			response.State.RemoveResource(ctx)
 			return
 		}
 		response.Diagnostics.AddError("Unable to get snapshot", err.Error())
+		return
+	}
+	if snap.Drive == nil {
+		response.Diagnostics.AddError("Unable to get snapshot", "Snapshot response is missing its drive.")
 		return
 	}
 	tflog.Trace(ctx, "Got snapshot")
@@ -331,6 +266,10 @@ func (r *snapshotResource) Read(ctx context.Context, request resource.ReadReques
 }
 
 func (r *snapshotResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
+	if r.native == nil {
+		response.Diagnostics.AddError("Unconfigured CloudSigma client", "Please report this issue to the provider developers.")
+		return
+	}
 	var data snapshotResourceModel
 
 	// read plan data into the model
@@ -340,17 +279,33 @@ func (r *snapshotResource) Update(ctx context.Context, request resource.UpdateRe
 		return
 	}
 
-	snapshotUUID := data.ID.ValueString()
-	updateRequest := &cloudsigma.SnapshotUpdateRequest{
-		Snapshot: &cloudsigma.Snapshot{
-			Drive: &cloudsigma.Drive{UUID: data.Drive.ValueString()},
-			Name:  data.Name.ValueString(),
-		},
+	// The API clears tags when omitted. Preserve the current server-managed
+	// UUIDs, validated against a fresh snapshot read before the rename.
+	current, err := r.native.Snapshot(ctx, data.ID.ValueString())
+	if err != nil {
+		response.Diagnostics.AddError("Unable to get snapshot before update", err.Error())
+		return
+	}
+	if current.UUID != data.ID.ValueString() || current.Drive == nil || current.Drive.UUID != data.Drive.ValueString() || !snapshotTagUUIDsValid(current.Tags) {
+		response.Diagnostics.AddError("Unable to update snapshot", "Snapshot response has a missing or mismatched snapshot, drive or tag identity.")
+		return
+	}
+	tags := make([]cloudsigmaapi.Tag, 0, len(current.Tags))
+	for _, tag := range current.Tags {
+		tags = append(tags, cloudsigmaapi.Tag{UUID: tag.UUID})
 	}
 	tflog.Trace(ctx, "Updating snapshot")
-	snap, _, err := r.client.Snapshots.Update(ctx, snapshotUUID, updateRequest)
+	snap, err := r.native.UpdateSnapshot(ctx, data.ID.ValueString(), cloudsigmaapi.SnapshotUpdateRequest{
+		Drive: cloudsigmaapi.SnapshotDriveRef{UUID: data.Drive.ValueString()},
+		Name:  data.Name.ValueString(),
+		Tags:  &tags,
+	})
 	if err != nil {
 		response.Diagnostics.AddError("Unable to update snapshot", err.Error())
+		return
+	}
+	if snap.Drive == nil {
+		response.Diagnostics.AddError("Unable to update snapshot", "Snapshot response is missing its drive.")
 		return
 	}
 	tflog.Trace(ctx, "Updated snapshot")
@@ -369,6 +324,10 @@ func (r *snapshotResource) Update(ctx context.Context, request resource.UpdateRe
 }
 
 func (r *snapshotResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
+	if r.native == nil {
+		response.Diagnostics.AddError("Unconfigured CloudSigma client", "Please report this issue to the provider developers.")
+		return
+	}
 	var data snapshotResourceModel
 
 	// read state data into the model
@@ -378,17 +337,8 @@ func (r *snapshotResource) Delete(ctx context.Context, request resource.DeleteRe
 		return
 	}
 
-	if r.native != nil {
-		if err := r.native.DeleteSnapshot(ctx, data.ID.ValueString()); err != nil {
-			response.Diagnostics.AddError("Unable to delete snapshot", err.Error())
-		}
-		return
-	}
-
-	snapshotUUID := data.ID.ValueString()
 	tflog.Trace(ctx, "Deleting snapshot")
-	_, err := r.client.Snapshots.Delete(ctx, snapshotUUID)
-	if err != nil {
+	if err := r.native.DeleteSnapshot(ctx, data.ID.ValueString()); err != nil {
 		response.Diagnostics.AddError("Unable to delete snapshot", err.Error())
 		return
 	}

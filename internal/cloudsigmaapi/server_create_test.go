@@ -7,16 +7,11 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
-// This oracle uses the actual SDK service decoder, including its private nested
-// license decoder. Public-model Unmarshal is intentionally not the oracle.
 func TestServerCreate(t *testing.T) {
 	rich := `{"uuid":"created","auto_start":true,"context":true,"cpu":2000,"cpu_type":"amd","cpus_instead_of_cores":true,"enable_numa":true,"epcs":[{"size":8}],"hypervisor":"kvm","mem":536870912,"meta":{"n":9007199254740993,"nested":{"x":null}},"name":"created","owner":{"uuid":"owner"},"resource_uri":"/servers/created/","smp":2,"status":"stopped","vnc_password":"synthetic","jobs":[{"uuid":"job"}],"drives":[{"boot_order":2,"dev_channel":"0:2","device":"virtio","drive":{"uuid":"drive","size":9007199254740993,"licenses":[{"amount":3,"license":{"free":9007199254740993,"initial_purchase_requirement":1.2300,"subsequent_purchase_requirement":"42"}}],"meta":{"n":9007199254740993},"runtime":{"storage_type":"nvme"}}}],"nics":[{"boot_order":1,"mac":"aa:bb","model":"virtio","firewall_policy":{"uuid":"fw","rules":[{"action":"accept","dst_port":"443"}],"tags":[{"uuid":"tag"}]},"ip_v4_conf":{"conf":"static","ip":{"uuid":"192.0.2.1","netmask":24}},"ip_v6_conf":{"conf":"manual"},"vlan":{"uuid":"vlan","subscription":{"id":123}}}],"pubkeys":[{"uuid":"key","public_key":"synthetic","private_key":"synthetic","meta":{"nested":true}}],"tags":[{"uuid":"tag","name":"tag"}],"runtime":{"nics":[{"interface_type":"public","ip_v4":{"uuid":"192.0.2.1"},"ip_v6":{"uuid":"::1"}}]},"unknown":{"ignored":true}}`
 	for _, body := range []string{rich, `{"uuid":"created"}`, `{"uuid":"created","drives":[null,{"drive":null}],"jobs":null,"nics":[],"pubkeys":[],"tags":[]}`} {
@@ -37,40 +32,14 @@ func TestServerCreate(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		wire, _ := json.Marshal(input)
-		var request cs.Server
-		if e = json.Unmarshal(wire, &request); e != nil {
-			t.Fatal(e)
+		expectProjection(t, body, native, nil)
+		if body == rich && string(native.Jobs) != `[{"uuid":"job"}]` {
+			t.Fatal(string(native.Jobs))
 		}
-		sdk := cs.NewClient(cs.NewTokenCredentialsProvider("synthetic"), cs.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
-		old, _, e := sdk.Servers.Create(context.Background(), &cs.ServerCreateRequest{Servers: []cs.Server{request}})
-		if e != nil {
-			t.Fatal(e)
+		if len(requests) != 1 {
+			t.Fatal(requests)
 		}
-		a, _ := json.Marshal(native)
-		b, _ := json.Marshal(old[0])
-		var av, bv interface{}
-		_ = json.Unmarshal(a, &av)
-		_ = json.Unmarshal(b, &bv)
-		if !reflect.DeepEqual(av, bv) || !bytes.Equal(native.Jobs, old[0].Jobs) {
-			t.Fatalf("projection\n%s\n%s", a, b)
-		}
-		if len(requests) != 2 || !bytes.Equal(requests[0], requests[1]) {
-			t.Fatal("request parity", requests)
-		}
-		// Full response attachment PUT compatibility, preserving legacy metadata rounding.
-		var projected cs.Server
-		if e = json.Unmarshal(a, &projected); e != nil {
-			t.Fatal(e)
-		}
-		added := cs.ServerDrive{BootOrder: len(old[0].Drives) + 1, Device: "virtio", Drive: &cs.Drive{UUID: "added"}}
-		projected.Drives = append(projected.Drives, added)
-		old[0].Drives = append(old[0].Drives, added)
-		a, _ = json.Marshal(&cs.ServerUpdateRequest{Server: &projected})
-		b, _ = json.Marshal(&cs.ServerUpdateRequest{Server: &old[0]})
-		if !bytes.Equal(a, b) {
-			t.Fatalf("PUT mismatch\n%s\n%s", a, b)
-		}
+		expectProjection(t, "create request", json.RawMessage(requests[0]), nil)
 	}
 }
 

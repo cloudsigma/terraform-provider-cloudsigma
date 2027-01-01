@@ -7,14 +7,14 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestMain(m *testing.M) {
 	resource.TestMain(m)
 }
 
-func sharedClient(_ string) (*cloudsigma.Client, error) {
+func sharedClient(_ string) (*cloudsigmaapi.Client, error) {
 	location := os.Getenv("CLOUDSIGMA_LOCATION")
 	if location == "" {
 		return nil, fmt.Errorf("empty CLOUDSIGMA_LOCATION")
@@ -30,8 +30,5 @@ func sharedClient(_ string) (*cloudsigma.Client, error) {
 		return nil, fmt.Errorf("CLOUDSIGMA_PASSWORD must be set for acceptance tests")
 	}
 
-	opts := []cloudsigma.ClientOption{cloudsigma.WithUserAgent("terraform-provider-cloudsigma/sweeper")}
-	opts = append(opts, cloudsigma.WithLocation(location))
-	creds := cloudsigma.NewUsernamePasswordCredentialsProvider(username, password)
-	return cloudsigma.NewClient(creds, opts...), nil
+	return cloudsigmaapi.New(location, username, password, "terraform-provider-cloudsigma/sweeper")
 }

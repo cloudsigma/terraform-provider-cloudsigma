@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflogtest"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 // Every operation dispatches only to an in-memory transport. No snapshot exists.
@@ -23,7 +23,7 @@ func TestOfflineSnapshotPrivacy(t *testing.T) {
 			var logs bytes.Buffer
 			ctx := tflogtest.RootLogger(context.Background(), &logs)
 			calls := 0
-			r := &snapshotResource{client: cs.NewClient(cs.NewTokenCredentialsProvider("PRIVATE-CANARY"), cs.WithLocation("next"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(q *http.Request) (*http.Response, error) {
+			transport := fixtureRT(func(q *http.Request) (*http.Response, error) {
 				calls++
 				if q.URL.Host != "next.cloudsigma.com" {
 					t.Fatal("origin")
@@ -45,7 +45,15 @@ func TestOfflineSnapshotPrivacy(t *testing.T) {
 					t.Fatalf("unexpected wire %s %s", q.Method, q.URL.Path)
 				}
 				return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: q}, nil
-			})}))}
+			})
+			old := http.DefaultClient
+			http.DefaultClient = &http.Client{Transport: transport}
+			native, err := cloudsigmaapi.NewToken("next", "PRIVATE-CANARY", "")
+			http.DefaultClient = old
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := &snapshotResource{native: native}
 			var sc resource.SchemaResponse
 			r.Schema(ctx, resource.SchemaRequest{}, &sc)
 			model := snapshotResourceModel{ID: types.StringValue("fixture"), UUID: types.StringValue("fixture"), Drive: types.StringValue("drive"), Name: types.StringValue("PRIVATE-CANARY")}
@@ -81,6 +89,9 @@ func TestOfflineSnapshotPrivacy(t *testing.T) {
 				}
 			}
 			want := 1
+			if op == "update" {
+				want = 2
+			}
 			if op == "create" {
 				want = 4
 			}

@@ -12,6 +12,15 @@ import (
 
 // CloneDrive clones with the callback writable subset; it never polls or retries.
 func (c *Client) CloneDrive(ctx context.Context, id string, input DriveCreateRequest) (*Drive, error) {
+	return c.cloneDriveAt(ctx, "drives/"+id+"/action/?do=clone", id, input)
+}
+
+// CloneLibraryDrive explicitly uses the library-drive clone action.
+func (c *Client) CloneLibraryDrive(ctx context.Context, id string, input DriveCreateRequest) (*Drive, error) {
+	return c.cloneDriveAt(ctx, "libdrives/"+id+"/action/?do=clone", id, input)
+}
+
+func (c *Client) cloneDriveAt(ctx context.Context, route, id string, input DriveCreateRequest) (*Drive, error) {
 	if !driveSegment.MatchString(id) {
 		return nil, &Error{Category: "transport"}
 	}
@@ -37,7 +46,7 @@ func (c *Client) CloneDrive(ctx context.Context, id string, input DriveCreateReq
 	if err != nil {
 		return nil, &Error{Category: "transport"}
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base+"drives/"+id+"/action/?do=clone", bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base+route, bytes.NewReader(payload))
 	if err != nil {
 		return nil, &Error{Category: "transport"}
 	}

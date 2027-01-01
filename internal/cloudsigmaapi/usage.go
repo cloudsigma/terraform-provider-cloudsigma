@@ -29,10 +29,10 @@ type BurstUsageQuery struct {
 func (c *Client) Usage(ctx context.Context, query UsageQuery) (DynamicDocument, error) {
 	values := url.Values{}
 	if query.PollTimeGT != "" {
-		values.Set("poll_time_gt", query.PollTimeGT)
+		values.Set("poll_time__gt", query.PollTimeGT)
 	}
 	if query.PollTimeLT != "" {
-		values.Set("poll_time_lt", query.PollTimeLT)
+		values.Set("poll_time__lt", query.PollTimeLT)
 	}
 	if query.Limit > 0 {
 		values.Set("limit", formatInt(query.Limit))

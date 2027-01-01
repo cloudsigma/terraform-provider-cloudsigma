@@ -9,10 +9,8 @@ import (
 	"net"
 	"net/http"
 	"reflect"
-	"strings"
 	"testing"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -63,16 +61,9 @@ func TestOfflineNativeSSHKeyUpdate(t *testing.T) {
 				if e != nil {
 					t.Fatal(e)
 				}
-				legacy := cs.NewClient(cs.NewTokenCredentialsProvider("fixture"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(q *http.Request) (*http.Response, error) {
-					if mode == authBasic {
-						t.Fatal("fallback")
-					}
-					inspect(q)
-					return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: q}, nil
-				}), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}))
 				r := &sshKeyResource{}
 				var conf resource.ConfigureResponse
-				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: mode, Native: native, Legacy: legacy}}, &conf)
+				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: mode, Native: native}}, &conf)
 				var sc resource.SchemaResponse
 				r.Schema(ctx, resource.SchemaRequest{}, &sc)
 				state := tfsdk.State{Schema: sc.Schema}

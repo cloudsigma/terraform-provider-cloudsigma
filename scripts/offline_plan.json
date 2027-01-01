@@ -45,7 +45,6 @@
       "TestKeypairDeleteFailures",
       "TestSnapshotDelete",
       "TestSnapshotDeleteBoundaries",
-      "TestSnapshotHeldMutationOracle",
       "TestKeypairs",
       "TestKeypairHTTP",
       "TestKeypairInvalidID",
@@ -109,179 +108,63 @@
       "TestShutdownServerAndWaitStoppedDoesNotReplayOnUncertainOutcome",
       "TestShutdownServerAndWaitStoppedReportsGuestFailureWhenRunning",
       "TestStopServerAndWaitStoppedRejectsUnqualifiedActions",
-      "TestServerPowerAndWaitContextFailures"
+      "TestServerPowerAndWaitContextFailures",
+      "TestAuditLogsNativeRead",
+      "TestBurstUsageNativeReadsAndAuth",
+      "TestCapabilitiesReadsDynamicDocument",
+      "TestCapabilitiesUsesBearerAndRejectsInvalidResponses",
+      "TestCreateBackupSchedulerAcceptsDeployedTypesAndClearingValues",
+      "TestCreateBackupSchedulerPreservesServerManualBackupGrammar",
+      "TestCreateBackupSchedulerProjectsCanonicalWritableFields",
+      "TestCreateBackupSchedulerSupportsBearerAndMonthList",
+      "TestCreateBackupSchedulerValidationAndFailures",
+      "TestCreateRemoteSnapshotContextClassification",
+      "TestCreateRemoteSnapshotFailureClassification",
+      "TestCreateRemoteSnapshotUsesBearerAuthentication",
+      "TestCreateRemoteSnapshotsOrderStatusAndDriveMeta",
+      "TestCreateSnapshotProjectsWritableFields",
+      "TestCurrentUsageReadsDynamicSingleton",
+      "TestCurrentUsageSupportsBearerAndRejectsInvalidResponses",
+      "TestDeleteBackupSchedulerRejectsFailuresAndContextErrors",
+      "TestDeleteBackupSchedulerRequiresNoContentAndUsesAuth",
+      "TestDriveSchedulerActionTransportAndCancellation",
+      "TestDriveSchedulerActionsDecodeSchedulerURIProjection",
+      "TestDriveSchedulerActionsRejectInvalidAcknowledgements",
+      "TestDriveSchedulerActionsUseCanonicalRouteBodyAndAuth",
+      "TestDynamicUsageFailures",
+      "TestJobsReadsCollectionAndDetail",
+      "TestJobsRejectMalformedResponsesAndIDs",
+      "TestKeypairCreate",
+      "TestKeypairCreateBoundaries",
+      "TestKeypairCreateUsesBearerAuthentication",
+      "TestLedgerNativeReadAndBearerAuth",
+      "TestMarshalRemoteSnapshotRequestProjectsWritableFields",
+      "TestNativeTagCRUDRejectsMalformedAcknowledgements",
+      "TestNativeTagCRUDUsesDocumentedRoutesAndProjection",
+      "TestNativeTagCreateUsesBearerAuthentication",
+      "TestNativeTagWriteContextCancellation",
+      "TestNotificationACLNativeReads",
+      "TestNotificationACLReadBearerAndFailures",
+      "TestPricingAndDiscountNativeReads",
+      "TestResourceLists",
+      "TestSchedulerClearProjectionAndStrictDecode",
+      "TestSnapshotWriteContextAndTransportFailures",
+      "TestSnapshotWriteImposesBoundedRequestDeadline",
+      "TestSnapshotWriteRejectsUnexpectedAndMalformedResponses",
+      "TestTokenClient",
+      "TestUpdateBackupSchedulerContextAndTransportErrors",
+      "TestUpdateBackupSchedulerProjectsWritableFieldsAndAuth",
+      "TestUpdateBackupSchedulerRejectsInvalidAcknowledgements",
+      "TestUpdateSnapshotProjectsWritableFieldsAndChecksIdentity",
+      "TestUsageAndBalanceNativeReads",
+      "TestVirtualRoutersBearerAndFailures",
+      "TestVirtualRoutersReadsDynamicCollection",
+      "TestWaitSnapshotAvailableHonorsTimeoutWhilePending",
+      "TestWaitSnapshotAvailableImmediateAndProgression",
+      "TestWaitSnapshotAvailableRejectsInvalidAndPropagatesFailures",
+      "TestWaitSnapshotAvailableRejectsTerminalAndUnknownStatuses"
     ],
-    "total": 786
-  },
-  {
-    "package": "internal/cloudsigmaapi",
-    "stage": "TestNative32Transport",
-    "tests": [
-      "TestNative32Transport"
-    ],
-    "total": 21
-  },
-  {
-    "package": "internal/cloudsigmaapi",
-    "stage": "TestNative31Transport",
-    "tests": [
-      "TestNative31Transport"
-    ],
-    "total": 21
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "build",
-    "tests": [],
-    "total": 0
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "canary",
-    "tests": [
-      "TestIsolationCanaries"
-    ],
-    "total": 1
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "suite",
-    "tests": [
-      "TestNative27Callback",
-      "TestNative25CloneCallback",
-      "TestOfflineServerDeletePreflight",
-      "TestNativeDriveWaiter",
-      "TestIndependentCredentialPaths",
-      "TestNativeCreateR1Callback",
-      "TestOfflineNativeDriveCreate",
-      "TestOfflineNativeServerPower",
-      "TestOfflineNativeServerPowerCredentials",
-      "TestOfflineLegacyNativeServerDelete",
-      "TestOfflineLegacyNativeServerDeleteCancellation",
-      "TestOfflineLegacyNativeServerDeleteCredentialParity",
-      "TestOfflineLegacyNativeServerDeletePreparation",
-      "TestOfflineDriveDeleteMetadataCoexistence",
-      "TestOfflineLegacyNativeDriveDelete",
-      "TestOfflineLegacyNativeDriveDeleteCancellation",
-      "TestOfflineLegacyNativeDriveDeleteCredentialParity",
-      "TestOfflineLegacyNativeDriveDeleteMounted",
-      "TestOfflineServerMetadataAtomic",
-      "TestOfflineLegacyNativeServerRead",
-      "TestOfflineLegacyNativeServerCancellation",
-      "TestOfflineLegacyNativeServerCredentialParity",
-      "TestOfflineLegacyNativeCredentialParity",
-      "TestOfflineLegacyNativeDriveRead",
-      "TestOfflineLegacyNativeDriveCancellation",
-      "TestOfflineLegacyClientSeam",
-      "TestOfflineLegacyCallbackExtraction",
-      "TestProvider",
-      "TestProvider_impl",
-      "TestOfflineRefresh",
-      "TestOfflineCloneEmptyGuard",
-      "TestOfflinePrivacyFixed",
-      "TestResourceCloudSigmaServer_findIPv4Address",
-      "TestStructureDrive_expandTags",
-      "TestStructureDrive_flattenTags",
-      "TestStructureServer_expandEnclavePageCaches",
-      "TestStructureServer_flattenEnclavePageCaches"
-    ],
-    "total": 533
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative32Callback",
-    "tests": [
-      "TestNative32Callback"
-    ],
-    "total": 417
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative32Ack",
-    "tests": [
-      "TestNative32Ack"
-    ],
-    "total": 211
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative31AttachmentFaults",
-    "tests": [
-      "TestNative31AttachmentFaults"
-    ],
-    "total": 105
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative31AttachmentCreate",
-    "tests": [
-      "TestNative31AttachmentCreate"
-    ],
-    "total": 105
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative31AttachmentRawClone",
-    "tests": [
-      "TestNative31AttachmentRawClone"
-    ],
-    "total": 105
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative31AttachmentRawCreate",
-    "tests": [
-      "TestNative31AttachmentRawCreate"
-    ],
-    "total": 105
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative30Ownership",
-    "tests": [
-      "TestNative30Ownership"
-    ],
-    "total": 6
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative30Projection",
-    "tests": [
-      "TestNative30Projection"
-    ],
-    "total": 6
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative26Dispatch",
-    "tests": [
-      "TestNative26Dispatch"
-    ],
-    "total": 65
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative26AckCancel",
-    "tests": [
-      "TestNative26AckCancel"
-    ],
-    "total": 5
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative26RichSuccess",
-    "tests": [
-      "TestNative26RichSuccess"
-    ],
-    "total": 65
-  },
-  {
-    "package": "cloudsigma",
-    "stage": "TestNative26AttachmentFaults",
-    "tests": [
-      "TestNative26AttachmentFaults"
-    ],
-    "total": 65
+    "total": 940
   },
   {
     "package": "internal/provider",
@@ -307,6 +190,16 @@
       "TestOfflineNativeSSHKeyDeleteInvalid",
       "TestOfflineNativeSnapshotDelete",
       "TestOfflineNativeSnapshotDeleteInvalid",
+      "TestOfflineDriveResourceCreate",
+      "TestOfflineDriveResourceCreateKeepsIdentity",
+      "TestOfflineDriveResourceUpdate",
+      "TestOfflineDriveResourcePlan",
+      "TestOfflineDriveResourceDelete",
+      "TestOfflineDriveResourceFailures",
+      "TestOfflineDriveResourceUnconfigured",
+      "TestOfflineDriveResourceReadsEarlierState",
+      "TestOfflineNativeSnapshotUpdate",
+      "TestOfflineSnapshotUnconfigured",
       "TestOfflineNativeSSHKey",
       "TestOfflineNativeSSHKeyStateBoundaries",
       "TestOfflineNativeSnapshot",
@@ -341,9 +234,48 @@
       "TestDriveSchedulerUUIDAcceptsResourceURIProjection",
       "TestOfflineSnapshotPrivacy",
       "TestOfflineDestroyStatus",
-      "TestOfflineSnapshotDependencyCleanup"
+      "TestOfflineSnapshotDependencyCleanup",
+      "TestOfflineBackupSchedulersDataSource",
+      "TestOfflineCapabilitiesDataSource",
+      "TestOfflineCurrentUsageDataSource",
+      "TestOfflineDriveConfigureRequiresNative",
+      "TestOfflineIPConfigureRequiresNative",
+      "TestOfflineJobsDataSource",
+      "TestOfflineLibraryDriveConfigureRequiresNative",
+      "TestOfflineLocationConfigureRequiresNative",
+      "TestOfflineNativeTokenLicense",
+      "TestOfflineNativeTokenProfile",
+      "TestOfflineNativeTokenSubscription",
+      "TestOfflineNotificationACLDataSources",
+      "TestOfflinePartnerEndpoints",
+      "TestOfflineRemoteSnapshotNativeCreate",
+      "TestOfflineServerResourceCreate",
+      "TestOfflineServerResourceCreateFailures",
+      "TestOfflineServerResourceDelete",
+      "TestOfflineServerResourcePlan",
+      "TestOfflineServerResourceRead",
+      "TestOfflineServerResourceReadsEarlierState",
+      "TestOfflineServerResourceUnconfigured",
+      "TestOfflineServerResourceUpdate",
+      "TestOfflineServerResourceValidate",
+      "TestOfflineSubscriptionConfigureRequiresNative",
+      "TestOfflineSweepers",
+      "TestOfflineTagResourceImportRead",
+      "TestOfflineTagResourceImportReadMissingRemovesState",
+      "TestOfflineTokenDriveCancelPreservesState",
+      "TestOfflineTokenIPCancelPreservesState",
+      "TestOfflineTokenLibraryCancelPreservesState",
+      "TestOfflineTokenLicenseNumericQuantity",
+      "TestOfflineTokenLocationCancelPreservesState",
+      "TestOfflineTokenSubscriptionCancelPreservesState",
+      "TestOfflineTokenTagListCancelPreservesState",
+      "TestOfflineTokenVLANCancelPreservesState",
+      "TestOfflineUsageDataSources",
+      "TestOfflineVLANConfigureRequiresNative",
+      "TestOfflineVirtualRoutersDataSource",
+      "TestProviderUserAgent"
     ],
-    "total": 464
+    "total": 609
   },
   {
     "package": "internal/provider",
@@ -351,7 +283,7 @@
     "tests": [
       "TestNative29DriveReadiness"
     ],
-    "total": 27
+    "total": 29
   },
   {
     "package": "internal/provider",
@@ -359,7 +291,7 @@
     "tests": [
       "TestNative28Matrix"
     ],
-    "total": 165
+    "total": 59
   },
   {
     "package": "internal/provider",

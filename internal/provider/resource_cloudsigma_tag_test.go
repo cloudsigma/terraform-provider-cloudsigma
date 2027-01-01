@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func init() {
@@ -31,7 +31,7 @@ func testSweepTags(region string) error {
 		return err
 	}
 
-	tags, _, err := client.Tags.List(ctx)
+	tags, err := client.Tags(ctx)
 	if err != nil {
 		return fmt.Errorf("getting tags list: %s", err)
 	}
@@ -39,7 +39,7 @@ func testSweepTags(region string) error {
 	for _, tag := range tags {
 		if strings.HasPrefix(tag.Name, accTestPrefix) {
 			slog.Info("Deleting cloudsigma_tag", "name", tag.Name, "uuid", tag.UUID)
-			_, err := client.Tags.Delete(ctx, tag.UUID)
+			err := client.DeleteTag(ctx, tag.UUID)
 			if err != nil {
 				slog.Warn("Error deleting tag during sweep", "name", tag.Name, "error", err)
 			}
@@ -50,7 +50,7 @@ func testSweepTags(region string) error {
 }
 
 func TestAccResourceCloudSigmaTag_basic(t *testing.T) {
-	var tag cloudsigma.Tag
+	var tag cloudsigmaapi.Tag
 	tagName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.Test(t, resource.TestCase{
@@ -73,7 +73,7 @@ func TestAccResourceCloudSigmaTag_basic(t *testing.T) {
 }
 
 func TestAccResourceCloudSigmaTag_update(t *testing.T) {
-	var tag cloudsigma.Tag
+	var tag cloudsigmaapi.Tag
 	tagName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 	tagNameUpdated := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
@@ -165,8 +165,8 @@ func testAccCheckTagDestroy(s *terraform.State) error {
 			continue
 		}
 
-		_, response, err := client.Tags.Get(ctx, rs.Primary.ID)
-		if err := requireDestroyed(response, err); err != nil {
+		_, err := client.Tag(ctx, rs.Primary.ID)
+		if err := requireDestroyed(err); err != nil {
 			return err
 		}
 	}
@@ -174,7 +174,7 @@ func testAccCheckTagDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckTagExists(n string, tag *cloudsigma.Tag) resource.TestCheckFunc {
+func testAccCheckTagExists(n string, tag *cloudsigmaapi.Tag) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -191,7 +191,7 @@ func testAccCheckTagExists(n string, tag *cloudsigma.Tag) resource.TestCheckFunc
 			return err
 		}
 
-		retrievedTag, _, err := client.Tags.Get(ctx, rs.Primary.ID)
+		retrievedTag, err := client.Tag(ctx, rs.Primary.ID)
 		if err != nil {
 			return fmt.Errorf("could not get tag: %s", err)
 		}

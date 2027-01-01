@@ -15,6 +15,7 @@ import (
 type ServerCreateRequest struct {
 	CPU               int                    `json:"cpu,omitempty"`
 	EnclavePageCaches []EnclavePageCache     `json:"epcs,omitempty"`
+	FirmwareType      string                 `json:"firmware_type,omitempty"`
 	Memory            int                    `json:"mem,omitempty"`
 	Meta              map[string]interface{} `json:"meta,omitempty"`
 	Name              string                 `json:"name,omitempty"`

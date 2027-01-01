@@ -1,0 +1,30 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+Adopts an existing CloudSigma VLAN UUID and manages only string entries in its `meta` dictionary. New VLANs require a subscription purchase, so this resource never allocates a VLAN or buys/changes a subscription.
+
+`meta` is merged over freshly read remote metadata before the documented `PUT /vlans/{id}/` metadata-only request. Unconfigured keys are preserved. Removing a key from Terraform configuration relinquishes management of that key but does not remove it remotely. A matching configuration performs no PUT. Existing tags are guarded: the provider refuses to update tagged VLANs because the API documentation does not guarantee tag preservation.
+
+Destroy only relinquishes Terraform state. Import an existing VLAN with its UUID. The resource does not attach/detach servers or manage subscription, permissions, tags, or VLAN IDs.
+
+The API must return an explicit tag list and a metadata map containing only strings. Do not run concurrent writers against the same metadata.
+
+## Example Usage
+
+```terraform
+resource "cloudsigma_vlan_meta" "internal" {
+  id = "00000000-0000-4000-8000-000000000001"
+  meta = {
+    name        = "internal"
+    environment = "testing"
+  }
+}
+```
+
+{{ .SchemaMarkdown | trimspace }}

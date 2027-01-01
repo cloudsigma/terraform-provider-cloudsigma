@@ -1,0 +1,20 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+Reads one router from `GET /api/2.0/virtual_routers/{id}/`. Set `id` to one router identifier. The computed projection contains `id`, `name`, `status`, and `state` only. Missing optional response fields remain null.
+
+The data source intentionally omits the router `configuration` and all unknown response properties. It does not expose VPN credentials, open or download VPN profiles,.
+
+```terraform
+data "cloudsigma_virtual_router" "edge" {
+  id = "00000000-0000-4000-8000-000000000003"
+}
+```
+
+{{ .SchemaMarkdown | trimspace }}

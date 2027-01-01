@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
@@ -156,26 +155,12 @@ func (p *cloudSigmaProvider) Configure(ctx context.Context, request provider.Con
 	}
 
 	// Unknown location cannot select an endpoint yet. Preserve credential validation
-	// above, but defer both clients without substituting the default location.
+	// above, but defer the client without substituting the default location.
 	if config.Location.IsUnknown() {
 		return
 	}
 
-	// build cloudsigma sdk client
-	var creds cloudsigma.CredentialsProvider
-	if token != "" {
-		creds = cloudsigma.NewTokenCredentialsProvider(token)
-		tflog.Info(ctx, "Configuring CloudSigma SDK client")
-	} else {
-		creds = cloudsigma.NewUsernamePasswordCredentialsProvider(username, password)
-		tflog.Info(ctx, "Configuring CloudSigma SDK client")
-	}
-	client := cloudsigma.NewClient(
-		creds,
-		cloudsigma.WithLocation(location), cloudsigma.WithUserAgent(p.userAgent()),
-	)
-
-	clients := &ProviderClients{Legacy: client, Auth: authToken}
+	clients := &ProviderClients{Auth: authToken}
 	var native *cloudsigmaapi.Client
 	var nativeErr error
 	if token != "" {
@@ -207,6 +192,9 @@ func (p *cloudSigmaProvider) DataSources(_ context.Context) []func() datasource.
 		NewLedgerDataSource,
 		NewAuditLogsDataSource,
 		NewVirtualRoutersDataSource,
+		NewVirtualRouterDataSource,
+		NewVirtualRouterSchemaDataSource,
+		NewRemoteSnapshotDataSource,
 		NewNotificationContactsDataSource,
 		NewNotificationPreferencesDataSource,
 		NewACLsDataSource,
@@ -225,11 +213,15 @@ func (p *cloudSigmaProvider) DataSources(_ context.Context) []func() datasource.
 
 func (p *cloudSigmaProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
+		NewDriveResource,
 		NewSnapshotResource,
+		NewServerResource,
 		NewSchedulerResource,
 		NewSchedulerAssignmentResource,
 		NewSSHKeyResource,
 		NewTagResource,
+		NewIPMetaResource,
+		NewVLANMetaResource,
 	}
 }
 

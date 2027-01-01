@@ -2,16 +2,12 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestPubkeys(t *testing.T) {
@@ -38,26 +34,14 @@ func TestPubkeys(t *testing.T) {
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
 			}
 			c := reviewNativeNew(rt)
-			old := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
 			got, e := c.Pubkey(context.Background(), "fixture")
-			want, _, oe := old.Pubkeys.Get(context.Background(), "fixture")
-			if (e == nil) != (oe == nil) || calls != 2 {
-				t.Fatal(e, oe, calls)
+			if calls != 1 {
+				t.Fatal(calls)
 			}
-			if e == nil {
-				if strings.Contains(body, "9007199254740993") && got.Meta["n"] != float64(9007199254740992) {
-					t.Fatal("legacy float64 characterization changed")
-				}
-				a, _ := json.Marshal(got)
-				b, _ := json.Marshal(want)
-				var av, bv map[string]interface{}
-				_ = json.Unmarshal(a, &av)
-				_ = json.Unmarshal(b, &bv)
-				delete(bv, "private_key")
-				if !reflect.DeepEqual(av, bv) {
-					t.Fatalf("%s != %s", a, b)
-				}
+			if e == nil && strings.Contains(body, "9007199254740993") && got.Meta["n"] != float64(9007199254740992) {
+				t.Fatal("legacy float64 characterization changed")
 			}
+			expectProjection(t, body, got, e)
 		})
 	}
 }

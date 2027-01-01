@@ -2,8 +2,6 @@ package provider
 
 import (
 	"context"
-	"errors"
-	"net/http"
 	"reflect"
 	"testing"
 
@@ -12,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
@@ -22,8 +19,8 @@ func TestOfflineNativeConfigure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	good := &ProviderClients{Native: native, Legacy: &cloudsigma.Client{}, Auth: authBasic}
-	bad := []interface{}{nil, "wrong", &cloudsigma.Client{}, (*ProviderClients)(nil), &ProviderClients{}, &ProviderClients{Auth: authMode(99), Legacy: good.Legacy}, &ProviderClients{Auth: authBasic}}
+	good := &ProviderClients{Native: native, Auth: authBasic}
+	bad := []interface{}{nil, "wrong", struct{}{}, (*ProviderClients)(nil), &ProviderClients{}, &ProviderClients{Auth: authMode(99), Native: native}, &ProviderClients{Auth: authBasic}}
 	p := &cloudSigmaProvider{}
 	for _, factory := range p.DataSources(ctx) {
 		d := factory()
@@ -72,7 +69,7 @@ func TestOfflineNativeConfigure(t *testing.T) {
 		}
 	}
 	d := &profileDataSource{}
-	for _, c := range []*ProviderClients{{Auth: authBasic, Native: native}, {Auth: authToken, Native: native, Legacy: good.Legacy}} {
+	for _, c := range []*ProviderClients{{Auth: authBasic, Native: native}, {Auth: authToken, Native: native}} {
 		var out datasource.ConfigureResponse
 		d.Configure(ctx, datasource.ConfigureRequest{ProviderData: c}, &out)
 		if out.Diagnostics.HasError() {
@@ -89,14 +86,9 @@ func TestOfflineNativeState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	calls := 0
-	legacy := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: fixtureRT(func(*http.Request) (*http.Response, error) {
-		calls++
-		return nil, errors.New("legacy must not dispatch")
-	})}))
 	d := &profileDataSource{}
 	var conf datasource.ConfigureResponse
-	d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authBasic, Native: native, Legacy: legacy}}, &conf)
+	d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authBasic, Native: native}}, &conf)
 	var schema datasource.SchemaResponse
 	d.Schema(ctx, datasource.SchemaRequest{}, &schema)
 	state := tfsdk.State{Schema: schema.Schema}
@@ -106,7 +98,7 @@ func TestOfflineNativeState(t *testing.T) {
 	}
 	out := datasource.ReadResponse{State: state}
 	d.Read(ctx, datasource.ReadRequest{}, &out)
-	if !out.Diagnostics.HasError() || out.Diagnostics[0].Summary() != "Unable to fetch user profile" || out.Diagnostics[0].Detail() != "cancelled" || calls != 0 || !out.State.Raw.Equal(state.Raw) {
+	if !out.Diagnostics.HasError() || out.Diagnostics[0].Summary() != "Unable to fetch user profile" || out.Diagnostics[0].Detail() != "cancelled" || !out.State.Raw.Equal(state.Raw) {
 		t.Fatalf("native failure/state/fallback: %v", out.Diagnostics)
 	}
 }

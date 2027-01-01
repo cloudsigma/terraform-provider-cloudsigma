@@ -4,24 +4,17 @@ import (
 	"context"
 	"testing"
 
-	legacy "github.com/cloudsigma/terraform-provider-cloudsigma/cloudsigma"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-	"github.com/hashicorp/terraform-plugin-mux/tf5to6server"
-	"github.com/hashicorp/terraform-plugin-mux/tf6muxserver"
 )
 
-// TestOfflineImportProtocol exercises the same protocol adapters/mux as main,
+// TestOfflineImportProtocol exercises the same protocol server as main,
 // without configuring a client or refreshing a resource. Import success here is
 // identifier-only state, not existence verification or an import-to-no-op plan.
 func TestOfflineImportProtocol(t *testing.T) {
 	ctx := context.Background()
-	upgraded, err := tf5to6server.UpgradeServer(ctx, legacy.Provider().GRPCProvider)
-	if err != nil {
-		t.Fatal(err)
-	}
-	server, err := tf6muxserver.NewMuxServer(ctx, providerserver.NewProtocol6(New("offline")()), func() tfprotov6.ProviderServer { return upgraded })
+	server, err := providerserver.NewProtocol6WithError(New("offline")())()
 	if err != nil {
 		t.Fatal(err)
 	}

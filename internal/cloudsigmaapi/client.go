@@ -38,21 +38,42 @@ func NewToken(location, token, userAgent string) (*Client, error) {
 	return newClient(location, "", "", token, userAgent)
 }
 
-func newClient(location, username, password, token, userAgent string) (*Client, error) {
+// Endpoint returns the API base URL for a location code. Partner locations use
+// the domains published at https://docs.cloudsigma.com/en/latest/general.html#api-endpoint
+// and by the locations API.
+func Endpoint(location string) (string, error) {
 	location = strings.ToLower(location)
 	if !locationLabel.MatchString(location) {
-		return nil, &Error{Category: "transport"}
+		return "", &Error{Category: "transport"}
 	}
 	host := location + ".cloudsigma.com"
 	switch location {
+	case "cai":
+		host = "cai.cloudadore.com"
 	case "dub":
 		host = "ec.servecentric.com"
+	case "gbe":
+		host = "cloud.mascom.bw"
+	case "gbe2":
+		host = "clouddr.mascom.bw"
+	case "mty":
+		host = "mty.stratospherecloud.com"
+	case "pom":
+		host = "kumulcloud.com.pg"
 	case "ruh":
 		host = "ruh.cld.v2.sa"
 	case "adb":
 		host = "siaflex.cloud"
 	case "wdc":
 		host = "wdc.alpha3cloud.com"
+	}
+	return "https://" + host + "/api/2.0/", nil
+}
+
+func newClient(location, username, password, token, userAgent string) (*Client, error) {
+	base, err := Endpoint(location)
+	if err != nil {
+		return nil, err
 	}
 	var transport http.RoundTripper
 	// A caller-provided default client transport is the narrow test/integration
@@ -70,7 +91,7 @@ func newClient(location, username, password, token, userAgent string) (*Client, 
 		transport = clone
 	}
 	h := &http.Client{Transport: transport, Timeout: requestTimeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	return &Client{transport: h, base: "https://" + host + "/api/2.0/", username: username, password: password, token: token, userAgent: userAgent}, nil
+	return &Client{transport: h, base: base, username: username, password: password, token: token, userAgent: userAgent}, nil
 }
 
 func (c *Client) authenticate(req *http.Request) {
@@ -97,10 +118,17 @@ const (
 	vlansEndpoint
 	vlanEndpoint
 	tagsEndpoint
+	tagPageEndpoint
+	remoteSnapshotEndpoint
+	virtualRouterEndpoint
+	virtualRouterSchemaEndpoint
 	snapshotEndpoint
+	snapshotsEndpoint
 	pubkeyEndpoint
 	keypairEndpoint
+	keypairsEndpoint
 	serverEndpoint
+	serversEndpoint
 	capabilitiesEndpoint
 	jobsEndpoint
 	jobEndpoint
@@ -133,7 +161,7 @@ func (c *Client) getLibraryDrives(ctx context.Context, endpoint readEndpoint, li
 func (c *Client) getLibraryDrivesContext(ctx context.Context, endpoint readEndpoint, libraryRoute string, bounded bool) (any, error) {
 	route := ""
 	switch endpoint {
-	case libraryDrivesEndpoint, libraryDriveEndpoint, drivesEndpoint, driveEndpoint, ipsEndpoint, ipEndpoint, vlansEndpoint, vlanEndpoint, snapshotEndpoint, pubkeyEndpoint, keypairEndpoint, serverEndpoint, capabilitiesEndpoint, jobsEndpoint, jobEndpoint, backupSchedulersEndpoint, backupSchedulerEndpoint, currentUsageEndpoint, usageEndpoint, balanceEndpoint, burstUsageEndpoint, dailyBurstUsageEndpoint, pricingEndpoint, discountEndpoint, ledgerEndpoint, logsEndpoint, virtualRoutersEndpoint, notificationContactsEndpoint, notificationPreferencesEndpoint, aclsEndpoint:
+	case remoteSnapshotEndpoint, virtualRouterEndpoint, virtualRouterSchemaEndpoint, tagPageEndpoint, libraryDrivesEndpoint, libraryDriveEndpoint, drivesEndpoint, driveEndpoint, ipsEndpoint, ipEndpoint, vlansEndpoint, vlanEndpoint, snapshotEndpoint, snapshotsEndpoint, pubkeyEndpoint, keypairEndpoint, keypairsEndpoint, serverEndpoint, serversEndpoint, capabilitiesEndpoint, jobsEndpoint, jobEndpoint, backupSchedulersEndpoint, backupSchedulerEndpoint, currentUsageEndpoint, usageEndpoint, balanceEndpoint, burstUsageEndpoint, dailyBurstUsageEndpoint, pricingEndpoint, discountEndpoint, ledgerEndpoint, logsEndpoint, virtualRoutersEndpoint, notificationContactsEndpoint, notificationPreferencesEndpoint, aclsEndpoint:
 		route = libraryRoute
 	case tagsEndpoint:
 		route = "tags/"
@@ -227,12 +255,26 @@ func (c *Client) getLibraryDrivesContext(ctx context.Context, endpoint readEndpo
 	switch endpoint {
 	case serverEndpoint:
 		result, err = decodeServer(body)
+	case serversEndpoint:
+		result, err = decodeServers(body)
 	case keypairEndpoint:
 		result, err = decodeKeypair(body)
+	case keypairsEndpoint:
+		result, err = decodeKeypairs(body)
 	case pubkeyEndpoint:
 		result, err = decodePubkey(body)
 	case snapshotEndpoint:
 		result, err = decodeSnapshot(body)
+	case snapshotsEndpoint:
+		result, err = decodeSnapshots(body)
+	case remoteSnapshotEndpoint:
+		result, err = decodeRemoteSnapshot(body)
+	case virtualRouterEndpoint:
+		result, err = decodeVirtualRouter(body)
+	case virtualRouterSchemaEndpoint:
+		result, err = decodeVirtualRouterSchema(body)
+	case tagPageEndpoint:
+		result, err = decodeTagPage(body)
 	case tagsEndpoint:
 		if libraryRoute != "" {
 			result, err = decodeTag(body)

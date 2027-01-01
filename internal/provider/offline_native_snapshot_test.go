@@ -2,17 +2,15 @@ package provider
 
 import (
 	"context"
-	"errors"
-	"io"
 	"net/http"
 	"strings"
 	"testing"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestOfflineNativeSnapshot(t *testing.T) {
@@ -23,17 +21,10 @@ func TestOfflineNativeSnapshot(t *testing.T) {
 			for _, body := range []string{`{"uuid":"response","drive":{"uuid":"drive"},"name":"name","status":"available","timestamp":"time","resource_uri":"uri"}`, `{"drive":null}`, ``} {
 				ctx := context.Background()
 				calls := 0
-				native := libraryFixture(t, code, body, &calls, "/api/2.0/snapshots/prior/", "")
-				legacy := cs.NewClient(cs.NewTokenCredentialsProvider("fixture-token"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(q *http.Request) (*http.Response, error) {
-					if mode == authBasic {
-						t.Fatal("legacy fallback")
-					}
-					calls++
-					return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"uuid":"response","drive":{"uuid":"drive"}}`)), Request: q}, nil
-				})}))
+				native := libraryFixture(t, code, body, &calls, "/api/2.0/snapshots/prior/", "", mode == authToken)
 				r := &snapshotResource{}
 				var conf resource.ConfigureResponse
-				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: mode, Native: native, Legacy: legacy}}, &conf)
+				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: mode, Native: native}}, &conf)
 				if conf.Diagnostics.HasError() {
 					t.Fatal(conf.Diagnostics)
 				}
@@ -49,7 +40,7 @@ func TestOfflineNativeSnapshot(t *testing.T) {
 				if calls != 1 {
 					t.Fatal(calls)
 				}
-				success := mode == authToken || (code == 200 && strings.Contains(body, `"response"`))
+				success := code == 200 && strings.Contains(body, `"response"`)
 				if success {
 					if out.Diagnostics.HasError() {
 						t.Fatal(out.Diagnostics)
@@ -65,19 +56,18 @@ func TestOfflineNativeSnapshot(t *testing.T) {
 				} else if !out.Diagnostics.HasError() || !out.State.Raw.Equal(state.Raw) {
 					t.Fatal("state/error", out)
 				}
-				// Reconfiguration must discard the native selection as well as legacy.
+				// Reconfiguration must discard the native selection.
 				r.Configure(ctx, resource.ConfigureRequest{}, &conf)
-				if r.native != nil || r.nativeCreate != nil || r.client != nil {
+				if r.native != nil {
 					t.Fatal("stale client")
 				}
 			}
 		}
 	}
-	// Cancellation does not fall back to legacy or remove existing state.
+	// Cancellation does not remove existing state.
 	http.DefaultTransport = original
 	native, _ := cloudsigmaapi.New("zrh", "fixture", "fixture", "")
-	legacy := cs.NewClient(cs.NewTokenCredentialsProvider("fixture"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(*http.Request) (*http.Response, error) { t.Fatal("fallback"); return nil, errors.New("fallback") })}))
-	r := &snapshotResource{native: native, client: legacy}
+	r := &snapshotResource{native: native}
 	var sc resource.SchemaResponse
 	r.Schema(context.Background(), resource.SchemaRequest{}, &sc)
 	state := tfsdk.State{Schema: sc.Schema}

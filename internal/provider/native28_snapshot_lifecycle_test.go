@@ -11,15 +11,15 @@ import (
 	"testing"
 	"time"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 // Exercise the real Create callback, including both real waiter delays. Both
-// credential modes use provider-owned native POST; bearer reads remain legacy.
+// credential modes use the provider-owned native client throughout.
 func TestNative28SnapshotLifecycle(t *testing.T) {
 	for _, basic := range []bool{true, false} {
 		for _, fault := range []string{"", "wait404", "final500", "missingdrive", "progression", "malformed", "null", "invalidid", "privateprecision"} {
@@ -31,56 +31,48 @@ func TestNative28SnapshotLifecycle(t *testing.T) {
 				defer cancel()
 				order := []string{}
 				reads := 0
-				transport := func(native bool) fixtureRT {
-					return fixtureRT(func(q *http.Request) (*http.Response, error) {
-						order = append(order, fmt.Sprintf("%v:%s:%s", native, q.Method, q.URL.Path))
-						if native && !basic && q.Header.Get("Authorization") != "Bearer fixture-token" {
-							t.Fatal("missing bearer authorization")
-						}
-						code := 200
-						body := `{"uuid":"drive","status":"unmounted"}`
-						if strings.Contains(q.URL.Path, "snapshots") {
-							body = `{"uuid":"created","drive":{"uuid":"drive"},"status":"available","name":"done","timestamp":"time","resource_uri":"uri"}`
-							if q.Method == "POST" {
-								if native {
-									code = http.StatusCreated
-								}
-								if fault == "invalidid" {
-									body = `{"uuid":"bad/id","drive":{"uuid":"drive"}}`
-								}
-								body = `{"objects":[` + body + `]}`
-							} else {
-								if native != basic {
-									t.Fatal("wrong read dispatch")
-								}
-								reads++
-								if fault == "progression" && reads == 1 {
-									body = `{"uuid":"created","status":"creating"}`
-								}
-								if fault == "privateprecision" {
-									body = `{"uuid":"created","drive":{"uuid":"drive","size":9007199254740993},"name":"done","status":"available","timestamp":"time","resource_uri":"uri","private":"DO_NOT_PROJECT"}`
-								}
-								if reads == 2 && fault == "malformed" {
-									body = `{`
-								}
-								if reads == 2 && fault == "null" && basic {
-									body = `null`
-								}
-								if fault == "wait404" {
-									code = 404
-									body = `{}`
-								} else if reads == 2 && fault == "final500" {
-									code = 500
-									body = `{}`
-								} else if reads == 2 && fault == "missingdrive" && basic {
-									body = `{"uuid":"created"}`
-								}
+				transport := fixtureRT(func(q *http.Request) (*http.Response, error) {
+					order = append(order, fmt.Sprintf("%s:%s", q.Method, q.URL.Path))
+					if !basic && q.Header.Get("Authorization") != "Bearer fixture-token" {
+						t.Fatal("missing bearer authorization")
+					}
+					code := 200
+					body := `{"uuid":"drive","status":"unmounted"}`
+					if strings.Contains(q.URL.Path, "snapshots") {
+						body = `{"uuid":"created","drive":{"uuid":"drive"},"status":"available","name":"done","timestamp":"time","resource_uri":"uri"}`
+						if q.Method == "POST" {
+							code = http.StatusCreated
+							if fault == "invalidid" {
+								body = `{"uuid":"bad/id","drive":{"uuid":"drive"}}`
+							}
+							body = `{"objects":[` + body + `]}`
+						} else {
+							reads++
+							if fault == "progression" && reads == 1 {
+								body = `{"uuid":"created","status":"creating"}`
+							}
+							if fault == "privateprecision" {
+								body = `{"uuid":"created","drive":{"uuid":"drive","size":9007199254740993},"name":"done","status":"available","timestamp":"time","resource_uri":"uri","private":"DO_NOT_PROJECT"}`
+							}
+							if reads == 2 && fault == "malformed" {
+								body = `{`
+							}
+							if reads == 2 && fault == "null" {
+								body = `null`
+							}
+							if fault == "wait404" {
+								code = 404
+								body = `{}`
+							} else if reads == 2 && fault == "final500" {
+								code = 500
+								body = `{}`
+							} else if reads == 2 && fault == "missingdrive" {
+								body = `{"uuid":"created"}`
 							}
 						}
-						return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: q}, nil
-					})
-				}
-				legacy := cs.NewClient(cs.NewUsernamePasswordCredentialsProvider("fixture", "fixture"), cs.WithHTTPClient(&http.Client{Transport: transport(false)}))
+					}
+					return &http.Response{StatusCode: code, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: q}, nil
+				})
 				old := http.DefaultTransport
 				tr := old.(*http.Transport).Clone()
 				tr.Proxy = nil
@@ -92,7 +84,7 @@ func TestNative28SnapshotLifecycle(t *testing.T) {
 						if e != nil {
 							return
 						}
-						resp, e := transport(true).RoundTrip(q)
+						resp, e := transport.RoundTrip(q)
 						if e != nil {
 							return
 						}
@@ -120,7 +112,7 @@ func TestNative28SnapshotLifecycle(t *testing.T) {
 					mode = authBasic
 				}
 				var configured resource.ConfigureResponse
-				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Legacy: legacy, Native: native, Auth: mode}}, &configured)
+				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Native: native, Auth: mode}}, &configured)
 				if configured.Diagnostics.HasError() {
 					t.Fatal(configured.Diagnostics)
 				}
@@ -133,7 +125,7 @@ func TestNative28SnapshotLifecycle(t *testing.T) {
 				}
 				out := resource.CreateResponse{State: tfsdk.State{Schema: sc.Schema}}
 				r.Create(ctx, resource.CreateRequest{Plan: plan}, &out)
-				wantErr := fault == "malformed" || fault == "null" && basic || fault == "invalidid" || fault == "wait404" || fault == "final500" || (fault == "missingdrive" && basic)
+				wantErr := fault == "malformed" || fault == "null" || fault == "invalidid" || fault == "wait404" || fault == "final500" || fault == "missingdrive"
 				if out.Diagnostics.HasError() != wantErr {
 					t.Fatal(out.Diagnostics, order)
 				}

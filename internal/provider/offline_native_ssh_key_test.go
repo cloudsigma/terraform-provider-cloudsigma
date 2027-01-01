@@ -4,17 +4,16 @@ import (
 	"bufio"
 	"context"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"strings"
 	"testing"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 const sshKeyFixture = `{"uuid":"response","name":"fixture","private_key":"SYNTHETIC-PRIVATE-SENTINEL","public_key":"SYNTHETIC-PUBLIC-SENTINEL"}`
@@ -28,13 +27,9 @@ func TestOfflineNativeSSHKey(t *testing.T) {
 				ctx := context.Background()
 				calls := 0
 				native := libraryFixture(t, code, body, &calls, "/api/2.0/keypairs/prior/", "")
-				legacy := cs.NewClient(cs.NewTokenCredentialsProvider("fixture-token"), cs.WithHTTPClient(&http.Client{Transport: fixtureRT(func(q *http.Request) (*http.Response, error) {
-					calls++
-					return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(sshKeyFixture)), Request: q}, nil
-				})}))
 				r := &sshKeyResource{}
 				var conf resource.ConfigureResponse
-				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: mode, Native: native, Legacy: legacy}}, &conf)
+				r.Configure(ctx, resource.ConfigureRequest{ProviderData: &ProviderClients{Auth: mode, Native: native}}, &conf)
 				if conf.Diagnostics.HasError() {
 					t.Fatal(conf.Diagnostics)
 				}

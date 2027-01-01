@@ -5,14 +5,11 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/drive"
 	fp "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -20,13 +17,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// Same portable assertions run on the pinned baseline with routing explicitly
-// selected by N29_BASELINE. No polling clocks or waiter durations are replaced.
+// Both credential modes must use the native client for every request. No polling
+// clocks or waiter durations are replaced.
 func TestNative29DriveReadiness(t *testing.T) {
-	baseline := os.Getenv("N29_BASELINE") == "1"
 	for bits := 0; bits < 8; bits++ {
 		phases := []string{"success"}
-		if bits == 3 {
+		if bits == 3 || bits == 4 {
 			phases = []string{"success", "pending", "deadline", "cancel", "404", "malformed", "null", "partial", "privateprecision", "unavailable", "provided-deadline"}
 		}
 		for _, phase := range phases {
@@ -56,6 +52,9 @@ func TestNative29DriveReadiness(t *testing.T) {
 					return func(req *http.Request) (*http.Response, error) {
 						if native {
 							nc++
+							if tok != "" && req.Header.Get("Authorization") != "Bearer "+tok {
+								t.Fatal("missing bearer authorization")
+							}
 						} else {
 							lc++
 						}
@@ -71,7 +70,7 @@ func TestNative29DriveReadiness(t *testing.T) {
 								t.Fatal("caller deadline altered", has, ok, want, got)
 							}
 							if phase == "pending" && dr == 1 {
-								text = `{"status":"creating"}`
+								text = `{"uuid":"drive","status":"creating"}`
 							}
 							if phase == "404" {
 								code = 404
@@ -84,7 +83,7 @@ func TestNative29DriveReadiness(t *testing.T) {
 								text = `null`
 							}
 							if phase == "unavailable" {
-								text = `{"status":"unavailable"}`
+								text = `{"uuid":"drive","status":"unavailable"}`
 							}
 							if phase == "privateprecision" {
 								text = `{"uuid":"drive","status":"mounted","size":9007199254740993,"meta":{"private":"PRIVATE_DRIVE_CANARY","number":9007199254740993}}`
@@ -151,9 +150,7 @@ func TestNative29DriveReadiness(t *testing.T) {
 					return
 				}
 				clients := configured.ResourceData.(*ProviderClients)
-				if bits == 3 || bits == 4 {
-					clients.Native = n28Client(t, transport(true))
-				}
+				clients.Native = n28Client(t, transport(true), tok)
 				r := &snapshotResource{}
 				var conf resource.ConfigureResponse
 				r.Configure(ctx, resource.ConfigureRequest{ProviderData: clients}, &conf)
@@ -168,7 +165,7 @@ func TestNative29DriveReadiness(t *testing.T) {
 				}
 				out := resource.CreateResponse{State: tfsdk.State{Schema: sc.Schema}}
 				r.Create(ctx, resource.CreateRequest{Plan: plan}, &out)
-				failure := phase == "deadline" || phase == "cancel" || phase == "404" || phase == "malformed" || phase == "null" || phase == "unavailable" || phase == "partial" && !baseline
+				failure := phase == "deadline" || phase == "cancel" || phase == "404" || phase == "malformed" || phase == "null" || phase == "unavailable" || phase == "partial"
 				if out.Diagnostics.HasError() != failure {
 					t.Fatal("diagnostics", out.Diagnostics, order)
 				}
@@ -179,13 +176,12 @@ func TestNative29DriveReadiness(t *testing.T) {
 						t.Fatal("body not terminal")
 					}
 				}
-				driveNative := bits == 3 && !baseline
-				want := []string{fmt.Sprintf("%t:GET:/api/2.0/drives/drive/", driveNative)}
+				want := []string{"true:GET:/api/2.0/drives/drive/"}
 				if phase == "pending" {
 					want = append(want, want[0])
 				}
 				if !failure {
-					want = append(want, fmt.Sprintf("%t:POST:/api/2.0/snapshots/", bits == 3 || bits == 4), fmt.Sprintf("%t:GET:/api/2.0/snapshots/created/", bits == 3), fmt.Sprintf("%t:GET:/api/2.0/snapshots/created/", bits == 3))
+					want = append(want, "true:POST:/api/2.0/snapshots/", "true:GET:/api/2.0/snapshots/created/", "true:GET:/api/2.0/snapshots/created/")
 				}
 				if !reflect.DeepEqual(order, want) || nc+lc != len(want) {
 					t.Fatal("wire order", order, want)
@@ -205,40 +201,5 @@ func TestNative29DriveReadiness(t *testing.T) {
 				}
 			})
 		}
-	}
-	// Raw helper deliberately receives no Native argument; token takes precedence.
-	for bits := 0; bits < 8; bits++ {
-		t.Run(fmt.Sprintf("raw%d", bits), func(t *testing.T) {
-			u, p, tok := "", "", ""
-			if bits&1 != 0 {
-				u = "u"
-			}
-			if bits&2 != 0 {
-				p = "p"
-			}
-			if bits&4 != 0 {
-				tok = "t"
-			}
-			var creds cs.CredentialsProvider = cs.NewUsernamePasswordCredentialsProvider(u, p)
-			if tok != "" {
-				creds = cs.NewTokenCredentialsProvider(tok)
-			}
-			calls := 0
-			c := cs.NewClient(creds, cs.WithHTTPClient(&http.Client{Transport: n28RT(func(req *http.Request) (*http.Response, error) {
-				calls++
-				if _, ok := req.Context().Deadline(); ok {
-					t.Fatal("raw deadline added")
-				}
-				if tok != "" && !strings.Contains(req.Header.Get("Authorization"), tok) {
-					t.Fatal("token precedence")
-				}
-				return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"status":"unmounted"}`)), Request: req}, nil
-			})}))
-			err := drive.WaitDriveStatusMountedOrUnmounted(context.Background(), c, "drive")
-			valid := bits == 3 || bits >= 4
-			if (err == nil) != valid || valid && calls != 1 || !valid && calls != 0 {
-				t.Fatal(err, calls)
-			}
-		})
 	}
 }

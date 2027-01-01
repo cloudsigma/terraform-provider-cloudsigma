@@ -2,15 +2,11 @@ package cloudsigmaapi
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestServer(t *testing.T) {
@@ -34,19 +30,14 @@ func TestServer(t *testing.T) {
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
 			}
 			c := reviewNativeNew(rt)
-			sdk := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("synthetic"), cloudsigma.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt)}))
 			got, e := c.Server(context.Background(), "selected")
-			old, _, oe := sdk.Servers.Get(context.Background(), "selected")
-			if (e == nil) != (oe == nil) || calls != 2 {
-				t.Fatalf("native=%v oracle=%v", e, oe)
+			if calls != 1 {
+				t.Fatal(calls)
 			}
-			if e == nil {
-				a, _ := json.Marshal(got)
-				b, _ := json.Marshal(old)
-				if !reflect.DeepEqual(a, b) || !reflect.DeepEqual(got.Jobs, old.Jobs) {
-					t.Fatalf("%s != %s", a, b)
-				}
+			if e == nil && strings.Contains(body, `"jobs":[`) && string(got.Jobs) != `[{"n":9007199254740993}]` {
+				t.Fatal(string(got.Jobs))
 			}
+			expectProjection(t, body, got, e)
 		})
 	}
 	for _, id := range []string{"", "../profile", "a/b", "a?x", "a#x", "a%2fb", "a\\b", "a\n", "é"} {

@@ -27,11 +27,13 @@ type RemoteSnapshotCreate struct {
 }
 
 type RemoteSnapshot struct {
-	UUID        string `json:"uuid"`
-	ResourceURI string `json:"resource_uri,omitempty"`
-	Drive       *Drive `json:"drive,omitempty"`
-	Location    string `json:"location,omitempty"`
-	Status      string `json:"status,omitempty"`
+	AllocatedSize *int   `json:"allocated_size"`
+	UUID          string `json:"uuid"`
+	ResourceURI   string `json:"resource_uri,omitempty"`
+	Drive         *Drive `json:"drive,omitempty"`
+	Location      string `json:"location,omitempty"`
+	Status        string `json:"status,omitempty"`
+	Timestamp     string `json:"timestamp,omitempty"`
 }
 
 // CreateRemoteSnapshot performs the API's single-object batch POST. It does not poll readiness.

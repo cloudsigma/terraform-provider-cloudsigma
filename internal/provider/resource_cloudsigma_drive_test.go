@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func testAccCheckDriveDestroy(s *terraform.State) error {
@@ -23,8 +23,8 @@ func testAccCheckDriveDestroy(s *terraform.State) error {
 			continue
 		}
 
-		_, response, err := client.Drives.Get(ctx, rs.Primary.ID)
-		if err := requireDestroyed(response, err); err != nil {
+		_, err := client.Drive(ctx, rs.Primary.ID)
+		if err := requireDestroyed(err); err != nil {
 			return err
 		}
 	}
@@ -32,7 +32,7 @@ func testAccCheckDriveDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testAccCheckDriveExists(n string, drive *cloudsigma.Drive) resource.TestCheckFunc {
+func testAccCheckDriveExists(n string, drive *cloudsigmaapi.Drive) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -49,7 +49,7 @@ func testAccCheckDriveExists(n string, drive *cloudsigma.Drive) resource.TestChe
 			return err
 		}
 
-		retrievedDrive, _, err := client.Drives.Get(ctx, rs.Primary.ID)
+		retrievedDrive, err := client.Drive(ctx, rs.Primary.ID)
 		if err != nil {
 			return fmt.Errorf("could not get drive: %s", err)
 		}

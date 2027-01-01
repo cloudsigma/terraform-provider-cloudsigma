@@ -5,12 +5,9 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestLicenses(t *testing.T) {
@@ -40,14 +37,7 @@ func TestLicenses(t *testing.T) {
 			if (err == nil) != tc.valid || calls != 1 || !b.closed {
 				t.Fatalf("%v calls%d", err, calls)
 			}
-			legacyClient := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: licenseOracleRT(func(*http.Request) (*http.Response, error) {
-				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
-			})}))
-			legacy, _, legacyErr := legacyClient.Licenses.List(context.Background())
-			if (legacyErr == nil) != tc.valid || (tc.valid && !licenseEqual(got, legacy)) {
-				t.Fatalf("pinned service oracle: %v got=%+v legacy=%+v", legacyErr, got, legacy)
-			}
-
+			expectProjection(t, tc.body, got, err)
 		})
 	}
 	for _, code := range []int{201, 204, 301, 404, 500} {
@@ -76,23 +66,6 @@ func TestLicenses(t *testing.T) {
 		}
 	}
 }
-
-// The pinned SDK model is an independent compatibility oracle, test-only.
-func licenseEqual(got []License, legacy []cloudsigma.License) bool {
-	if len(got) != len(legacy) {
-		return false
-	}
-	for i := range got {
-		if !reflect.DeepEqual(got[i], License(legacy[i])) {
-			return false
-		}
-	}
-	return (got == nil) == (legacy == nil)
-}
-
-type licenseOracleRT func(*http.Request) (*http.Response, error)
-
-func (f licenseOracleRT) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func licenseReadError(t *testing.T) {
 	b := &trackedBody{Reader: reviewFailReader{}}

@@ -3,11 +3,16 @@ page_title: "cloudsigma_server Resource - cloudsigma"
 subcategory: ""
 description: |-
   The server resource allows you to manage CloudSigma servers.
+  The name, metadata and tags of a running server can be changed in place. For any other change
+  the server is stopped and then started again. A server that is already stopped stays stopped.
 ---
 
 # cloudsigma_server (Resource)
 
 The server resource allows you to manage CloudSigma servers.
+
+The name, metadata and tags of a running server can be changed in place. For any other change
+the server is stopped and then started again. A server that is already stopped stays stopped.
 
 
 ## Example Usage
@@ -23,6 +28,23 @@ resource "cloudsigma_server" "web" {
 
   ssh_keys = ["<ssh-key-uuid>"]
   tags     = ["<first-tag-uuid>", "<second-tag-uuid>"]
+}
+```
+
+### Using UEFI firmware
+
+```terraform
+variable "vnc_password" {
+  type      = string
+  sensitive = true
+}
+
+resource "cloudsigma_server" "uefi" {
+  cpu           = 2000
+  memory        = 512 * 1024 * 1024
+  name          = "uefi-server"
+  vnc_password  = var.vnc_password
+  firmware_type = "uefi"
 }
 ```
 
@@ -102,19 +124,20 @@ resource "cloudsigma_server" "web" {
 
 ### Optional
 
-- `drive` (Block List) Drive attached to the server on creation.The server will boot from the first defined drive in this resource, which get `boot_order = 1`. (see [below for nested schema](#nestedblock--drive))
-- `enclave_page_caches` (List of Number) SGX enclaves defined with its size in bytes.
-- `meta` (Map of String) The field can be used to store arbitrary information in key-value form.
-- `network` (Block List) Network interface card attached to the server. (see [below for nested schema](#nestedblock--network))
-- `smp` (Number) Symmetric Multiprocessing (SMP) i.e. number of CPU cores.
-- `ssh_keys` (Set of String) A list of the SSH key UUIDs to be applied to the server.
-- `tags` (Set of String) A list of the tags UUIDs to be applied to the server.
+- `drive` (Block List) Drive attached to the server. The server will boot from the first defined drive in this resource, which get `boot_order = 1`. Removing a block detaches the drive but does not delete it. (see [below for nested schema](#nestedblock--drive))
+- `enclave_page_caches` (List of Number) SGX enclaves defined with its size in bytes. Set it to `[]` to remove them.
+- `firmware_type` (String) Server firmware (`bios` or `uefi`). Omit to use the platform default at creation and leave firmware unmanaged thereafter.
+- `meta` (Map of String) The field can be used to store arbitrary information in key-value form. It replaces all metadata on the server. Set it to `{}` to remove all metadata. Use `ssh_keys` instead of an `ssh_public_key` entry.
+- `network` (List of Object) Network interface cards attached to the server, written as `network` blocks. Each has either a `type` (`dhcp` or `static`, which also needs `ipv4_address`) or a `vlan_uuid`. A server created without any gets one that uses `dhcp`. (see [below for nested schema](#nestedatt--network))
+- `smp` (Number) Symmetric Multiprocessing (SMP) i.e. number of CPU cores. Each needs at least 1000 MHz of `cpu`.
+- `ssh_keys` (Set of String) A list of the SSH key UUIDs to be applied to the server. Set it to `[]` to remove every key.
+- `tags` (Set of String) A list of the tags UUIDs to be applied to the server. Set it to `[]` to remove every tag.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
-- `ipv4_address` (String) The IPv4 address.
+- `id` (String) The ID of the server.
+- `ipv4_address` (String) The public IPv4 address.
 - `resource_uri` (String) The unique resource identifier of the server.
 
 <a id="nestedblock--drive"></a>
@@ -129,14 +152,14 @@ Optional:
 - `device` (String) Device emulation type. Valid values: `ide`, `virtio`(default), `scsi`.
 
 
-<a id="nestedblock--network"></a>
+<a id="nestedatt--network"></a>
 ### Nested Schema for `network`
 
 Optional:
 
-- `ipv4_address` (String) The IP address reference. Only used with `static` type.
-- `type` (String) Configuration type. Valid values: `dhcp`, `static`, `manual`.
-- `vlan_uuid` (String) The UUID of the VLAN reference.
+- `ipv4_address` (String)
+- `type` (String)
+- `vlan_uuid` (String)
 
 
 <a id="nestedblock--timeouts"></a>
@@ -144,5 +167,5 @@ Optional:
 
 Optional:
 
-- `create` (String)
-- `update` (String)
+- `create` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+- `update` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).

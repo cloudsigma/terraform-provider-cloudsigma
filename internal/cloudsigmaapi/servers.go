@@ -20,6 +20,7 @@ type Server struct {
 	CPUsInsteadOfCores bool                   `json:"cpus_instead_of_cores,omitempty"`
 	Drives             []ServerDrive          `json:"drives,omitempty"`
 	EnableNuma         bool                   `json:"enable_numa,omitempty"`
+	FirmwareType       string                 `json:"firmware_type,omitempty"`
 	EnclavePageCaches  []EnclavePageCache     `json:"epcs,omitempty"`
 	Hypervisor         string                 `json:"hypervisor,omitempty"`
 	Memory             int                    `json:"mem,omitempty"`
@@ -191,6 +192,30 @@ func (c *Client) Server(ctx context.Context, id string) (*Server, error) {
 	}
 	return v.(*Server), nil
 }
+
+// Servers lists every server in the account.
+func (c *Client) Servers(ctx context.Context) ([]Server, error) {
+	v, err := c.getLibraryDrives(ctx, serversEndpoint, "servers/detail/?limit=0")
+	if err != nil {
+		return nil, err
+	}
+	return v.([]Server), nil
+}
+
+func decodeServers(b []byte) ([]Server, error) {
+	var root struct {
+		Objects []serverResponse `json:"objects"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&root); err != nil {
+		return nil, err
+	}
+	servers := make([]Server, len(root.Objects))
+	for i := range root.Objects {
+		servers[i] = Server(root.Objects[i])
+	}
+	return servers, nil
+}
+
 func decodeServer(b []byte) (*Server, error) {
 	var v serverResponse
 	if e := json.NewDecoder(bytes.NewReader(b)).Decode(&v); e != nil {

@@ -11,10 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func profileFixture(t *testing.T, code int, body string, calls *int, auth string) *cloudsigmaapi.Client {
@@ -64,7 +65,7 @@ func TestOfflineNativeTokenProfile(t *testing.T) {
 			d := &profileDataSource{}
 			ctx := context.Background()
 			var conf datasource.ConfigureResponse
-			d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authToken, Native: native, Legacy: nil}}, &conf)
+			d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authToken, Native: native}}, &conf)
 			if conf.Diagnostics.HasError() {
 				t.Fatal(conf.Diagnostics)
 			}

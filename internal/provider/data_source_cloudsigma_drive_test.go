@@ -5,13 +5,14 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestAccDataSourceCloudSigmaDrive_basic(t *testing.T) {
-	var drive cloudsigma.Drive
+	var drive cloudsigmaapi.Drive
 	driveName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -36,7 +37,7 @@ func TestAccDataSourceCloudSigmaDrive_basic(t *testing.T) {
 }
 
 func TestAccDataSourceCloudSigmaDrive_name(t *testing.T) {
-	var drive cloudsigma.Drive
+	var drive cloudsigmaapi.Drive
 	driveName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -61,7 +62,7 @@ func TestAccDataSourceCloudSigmaDrive_name(t *testing.T) {
 }
 
 func TestAccDataSourceCloudSigmaDrive_uuid(t *testing.T) {
-	var drive cloudsigma.Drive
+	var drive cloudsigmaapi.Drive
 	driveName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -86,7 +87,7 @@ func TestAccDataSourceCloudSigmaDrive_uuid(t *testing.T) {
 }
 
 func TestAccDataSourceCloudSigmaDrive_filter(t *testing.T) {
-	var drive cloudsigma.Drive
+	var drive cloudsigmaapi.Drive
 	driveName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{

@@ -44,6 +44,7 @@ type SnapshotCreateRequest struct {
 type SnapshotUpdateRequest struct {
 	Drive SnapshotDriveRef `json:"drive"`
 	Name  string           `json:"name,omitempty"`
+	Tags  *[]Tag           `json:"tags,omitempty"`
 }
 
 type snapshotResponse Snapshot
@@ -77,6 +78,15 @@ func (c *Client) Snapshot(ctx context.Context, uuid string) (*Snapshot, error) {
 		return nil, err
 	}
 	return v.(*Snapshot), nil
+}
+
+// Snapshots lists every snapshot in the account.
+func (c *Client) Snapshots(ctx context.Context) ([]Snapshot, error) {
+	v, err := c.getLibraryDrives(ctx, snapshotsEndpoint, "snapshots/detail/?limit=0")
+	if err != nil {
+		return nil, err
+	}
+	return v.([]Snapshot), nil
 }
 
 // SnapshotWithCallerContext reads lifecycle state without imposing a per-read
@@ -235,6 +245,20 @@ func (c *Client) snapshotWrite(ctx context.Context, method, route string, payloa
 		return nil, fail(category)
 	}
 	return snapshot, nil
+}
+
+func decodeSnapshots(b []byte) ([]Snapshot, error) {
+	var root struct {
+		Objects []snapshotResponse `json:"objects"`
+	}
+	if err := json.NewDecoder(bytes.NewReader(b)).Decode(&root); err != nil {
+		return nil, err
+	}
+	snapshots := make([]Snapshot, len(root.Objects))
+	for i := range root.Objects {
+		snapshots[i] = Snapshot(root.Objects[i])
+	}
+	return snapshots, nil
 }
 
 func decodeSnapshot(b []byte) (*Snapshot, error) {

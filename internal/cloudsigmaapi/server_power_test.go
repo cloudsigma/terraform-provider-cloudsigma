@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	cs "github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 )
 
 func TestServerPower(t *testing.T) {
@@ -36,16 +34,9 @@ func TestServerPower(t *testing.T) {
 					} else {
 						e = c.StopServer(context.Background(), "fixture")
 					}
-					old := cs.NewClient(cs.NewTokenCredentialsProvider("fixture"), cs.WithHTTPClient(&http.Client{Transport: subscriptionOracleRT(rt), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}))
-					var oe error
-					if action == "start" {
-						_, _, oe = old.Servers.Start(context.Background(), "fixture")
-					} else {
-						_, _, oe = old.Servers.Stop(context.Background(), "fixture")
-					}
 					want := code >= 200 && code < 300 && (body == `{}` || body == `null` || body == `{} trailing` || strings.Contains(body, `"result":"success"`))
-					if (e == nil) != want || (oe == nil) != want || calls != 2 {
-						t.Fatal(e, oe, calls, want)
+					if (e == nil) != want || calls != 1 {
+						t.Fatal(e, calls, want)
 					}
 				})
 			}

@@ -11,11 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
-	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/migration"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/migration"
 )
 
 // In-memory TLS dial seam: no listener/socket or public constructor hook.

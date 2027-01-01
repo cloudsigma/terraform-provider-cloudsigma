@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func init() {
@@ -31,7 +31,7 @@ func testSweepSnapshots(region string) error {
 		return err
 	}
 
-	snapshots, _, err := client.Snapshots.List(ctx)
+	snapshots, err := client.Snapshots(ctx)
 	if err != nil {
 		return fmt.Errorf("getting snapshot list: %w", err)
 	}
@@ -39,7 +39,7 @@ func testSweepSnapshots(region string) error {
 	for _, snapshot := range snapshots {
 		if strings.HasPrefix(snapshot.Name, accTestPrefix) {
 			slog.Info("Deleting cloudsigma_snapshot", "name", snapshot.Name, "uuid", snapshot.UUID)
-			_, err := client.Snapshots.Delete(ctx, snapshot.UUID)
+			err := client.DeleteSnapshot(ctx, snapshot.UUID)
 			if err != nil {
 				slog.Warn("Error deleting snapshot during sweep", "name", snapshot.Name, "error", err)
 			}
@@ -50,7 +50,7 @@ func testSweepSnapshots(region string) error {
 }
 
 func TestAccResourceCloudSigmaSnapshot_basic(t *testing.T) {
-	var snapshot cloudsigma.Snapshot
+	var snapshot cloudsigmaapi.Snapshot
 	snapshotName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -76,7 +76,7 @@ func TestAccResourceCloudSigmaSnapshot_basic(t *testing.T) {
 }
 
 func TestAccResourceCloudSigmaSnapshot_update(t *testing.T) {
-	var snapshot cloudsigma.Snapshot
+	var snapshot cloudsigmaapi.Snapshot
 	driveName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 	snapshotName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 	snapshotNameUpdated := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
@@ -179,8 +179,8 @@ func testAccCheckSnapshotDestroy(s *terraform.State) error {
 			continue
 		}
 
-		_, response, err := client.Snapshots.Get(ctx, rs.Primary.ID)
-		if err := requireDestroyed(response, err); err != nil {
+		_, err := client.Snapshot(ctx, rs.Primary.ID)
+		if err := requireDestroyed(err); err != nil {
 			return err
 		}
 	}
@@ -188,7 +188,7 @@ func testAccCheckSnapshotDestroy(s *terraform.State) error {
 	return testAccCheckDriveDestroy(s)
 }
 
-func testAccCheckSnapshotExists(n string, snapshot *cloudsigma.Snapshot) resource.TestCheckFunc {
+func testAccCheckSnapshotExists(n string, snapshot *cloudsigmaapi.Snapshot) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 		if !ok {
@@ -205,7 +205,7 @@ func testAccCheckSnapshotExists(n string, snapshot *cloudsigma.Snapshot) resourc
 			return err
 		}
 
-		retrievedSnapshot, _, err := client.Snapshots.Get(ctx, rs.Primary.ID)
+		retrievedSnapshot, err := client.Snapshot(ctx, rs.Primary.ID)
 		if err != nil {
 			return fmt.Errorf("could not get snapshot: %s", err)
 		}

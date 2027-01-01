@@ -5,13 +5,14 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+
+	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 )
 
 func TestAccDataSourceCloudSigmaTag_basic(t *testing.T) {
-	var tag cloudsigma.Tag
+	var tag cloudsigmaapi.Tag
 	tagName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -35,7 +36,7 @@ func TestAccDataSourceCloudSigmaTag_basic(t *testing.T) {
 }
 
 func TestAccDataSourceCloudSigmaTag_uuid(t *testing.T) {
-	var tag cloudsigma.Tag
+	var tag cloudsigmaapi.Tag
 	tagName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{
@@ -59,7 +60,7 @@ func TestAccDataSourceCloudSigmaTag_uuid(t *testing.T) {
 }
 
 func TestAccDataSourceCloudSigmaTag_filter(t *testing.T) {
-	var tag cloudsigma.Tag
+	var tag cloudsigmaapi.Tag
 	tagName := fmt.Sprintf("%s-%s", accTestPrefix, acctest.RandString(10))
 
 	resource.ParallelTest(t, resource.TestCase{

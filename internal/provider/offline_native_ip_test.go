@@ -3,8 +3,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"io"
-	"net/http"
 	"strings"
 	"testing"
 
@@ -12,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/cloudsigma/cloudsigma-sdk-go/cloudsigma"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/cloudsigmaapi"
 	"github.com/cloudsigma/terraform-provider-cloudsigma/internal/provider/migration"
 )
@@ -60,23 +57,13 @@ func TestOfflineNativeIP(t *testing.T) {
 					}
 				}
 				native := libraryFixture(t, tc.code, tc.body, &calls, path, query, token)
-				legacy := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"), cloudsigma.WithHTTPClient(&http.Client{Transport: fixtureRT(func(r *http.Request) (*http.Response, error) {
-					if !token {
-						t.Fatal("fallback")
-					}
-					calls++
-					if r.URL.Path != path || r.URL.RawQuery != query {
-						t.Fatal(r.URL)
-					}
-					return &http.Response{StatusCode: tc.code, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
-				})}))
 				auth := authBasic
 				if token {
 					auth = authToken
 				}
 				d := &ipDataSource{}
 				var conf datasource.ConfigureResponse
-				d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: auth, Native: native, Legacy: legacy}}, &conf)
+				d.Configure(ctx, datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: auth, Native: native}}, &conf)
 				if conf.Diagnostics.HasError() {
 					t.Fatal(conf.Diagnostics)
 				}
@@ -156,10 +143,9 @@ func TestOfflineTokenIPCancelPreservesState(t *testing.T) {
 }
 
 func TestOfflineIPConfigureRequiresNative(t *testing.T) {
-	legacy := cloudsigma.NewClient(cloudsigma.NewTokenCredentialsProvider("fixture"))
 	d := &ipDataSource{}
 	var response datasource.ConfigureResponse
-	d.Configure(context.Background(), datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authToken, Legacy: legacy}}, &response)
+	d.Configure(context.Background(), datasource.ConfigureRequest{ProviderData: &ProviderClients{Auth: authToken}}, &response)
 	if d.clients != nil || !response.Diagnostics.HasError() {
 		t.Fatal(response.Diagnostics)
 	}
