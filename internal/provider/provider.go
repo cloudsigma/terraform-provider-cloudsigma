@@ -192,6 +192,9 @@ func (p *cloudSigmaProvider) DataSources(_ context.Context) []func() datasource.
 		NewLedgerDataSource,
 		NewAuditLogsDataSource,
 		NewVirtualRoutersDataSource,
+		NewVirtualRouterDataSource,
+		NewVirtualRouterSchemaDataSource,
+		NewRemoteSnapshotDataSource,
 		NewNotificationContactsDataSource,
 		NewNotificationPreferencesDataSource,
 		NewACLsDataSource,
@@ -217,6 +220,8 @@ func (p *cloudSigmaProvider) Resources(_ context.Context) []func() resource.Reso
 		NewSchedulerAssignmentResource,
 		NewSSHKeyResource,
 		NewTagResource,
+		NewIPMetaResource,
+		NewVLANMetaResource,
 	}
 }
 

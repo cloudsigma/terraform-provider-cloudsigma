@@ -119,6 +119,9 @@ const (
 	vlanEndpoint
 	tagsEndpoint
 	tagPageEndpoint
+	remoteSnapshotEndpoint
+	virtualRouterEndpoint
+	virtualRouterSchemaEndpoint
 	snapshotEndpoint
 	snapshotsEndpoint
 	pubkeyEndpoint
@@ -158,7 +161,7 @@ func (c *Client) getLibraryDrives(ctx context.Context, endpoint readEndpoint, li
 func (c *Client) getLibraryDrivesContext(ctx context.Context, endpoint readEndpoint, libraryRoute string, bounded bool) (any, error) {
 	route := ""
 	switch endpoint {
-	case tagPageEndpoint, libraryDrivesEndpoint, libraryDriveEndpoint, drivesEndpoint, driveEndpoint, ipsEndpoint, ipEndpoint, vlansEndpoint, vlanEndpoint, snapshotEndpoint, snapshotsEndpoint, pubkeyEndpoint, keypairEndpoint, keypairsEndpoint, serverEndpoint, serversEndpoint, capabilitiesEndpoint, jobsEndpoint, jobEndpoint, backupSchedulersEndpoint, backupSchedulerEndpoint, currentUsageEndpoint, usageEndpoint, balanceEndpoint, burstUsageEndpoint, dailyBurstUsageEndpoint, pricingEndpoint, discountEndpoint, ledgerEndpoint, logsEndpoint, virtualRoutersEndpoint, notificationContactsEndpoint, notificationPreferencesEndpoint, aclsEndpoint:
+	case remoteSnapshotEndpoint, virtualRouterEndpoint, virtualRouterSchemaEndpoint, tagPageEndpoint, libraryDrivesEndpoint, libraryDriveEndpoint, drivesEndpoint, driveEndpoint, ipsEndpoint, ipEndpoint, vlansEndpoint, vlanEndpoint, snapshotEndpoint, snapshotsEndpoint, pubkeyEndpoint, keypairEndpoint, keypairsEndpoint, serverEndpoint, serversEndpoint, capabilitiesEndpoint, jobsEndpoint, jobEndpoint, backupSchedulersEndpoint, backupSchedulerEndpoint, currentUsageEndpoint, usageEndpoint, balanceEndpoint, burstUsageEndpoint, dailyBurstUsageEndpoint, pricingEndpoint, discountEndpoint, ledgerEndpoint, logsEndpoint, virtualRoutersEndpoint, notificationContactsEndpoint, notificationPreferencesEndpoint, aclsEndpoint:
 		route = libraryRoute
 	case tagsEndpoint:
 		route = "tags/"
@@ -264,6 +267,12 @@ func (c *Client) getLibraryDrivesContext(ctx context.Context, endpoint readEndpo
 		result, err = decodeSnapshot(body)
 	case snapshotsEndpoint:
 		result, err = decodeSnapshots(body)
+	case remoteSnapshotEndpoint:
+		result, err = decodeRemoteSnapshot(body)
+	case virtualRouterEndpoint:
+		result, err = decodeVirtualRouter(body)
+	case virtualRouterSchemaEndpoint:
+		result, err = decodeVirtualRouterSchema(body)
 	case tagPageEndpoint:
 		result, err = decodeTagPage(body)
 	case tagsEndpoint:

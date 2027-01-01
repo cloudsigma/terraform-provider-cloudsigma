@@ -16,6 +16,7 @@ type IP struct {
 	Owner       *ResourceLink          `json:"owner,omitempty"`
 	ResourceURI string                 `json:"resource_uri,omitempty"`
 	Server      *ResourceLink          `json:"server,omitempty"`
+	Tags        []Tag                  `json:"tags,omitempty"`
 	UUID        string                 `json:"uuid,omitempty"`
 }
 
